@@ -142,18 +142,13 @@ While the queue is paused this way, Downtify asks slskd every minute and resumes
 
 ### When a Soulseek user wants a reply first
 
-Some Soulseek users let nobody download before a person answered them, for example "To prove you are a human, please type "peach" in this chat". slskd receives these messages, and until someone answers, their files never arrive.
+Some Soulseek users let nobody download before a person answered them, for example by typing a word in the chat. Until someone does, their files never arrive. Once a minute, Downtify looks in slskd at the chats with the people it asked for a file, and only those:
 
-Downtify looks at the chats with the people it asked for a file, once a minute:
+- Admins get a [notification](notifications.md) with the message and the songs asked for, and **Queue** lists it with a box for your reply. You can also answer in slskd.
+- Until then, other people with the song are asked first. Nobody is blocked.
+- After your reply, Downtify tries that person's files and the songs that failed again. If they repeat the same message, your reply did not work, and you are told again.
 
-- Admins get a [notification](notifications.md) with the message and the songs asked for.
-- **Queue** lists them under **Messages from Soulseek**, with a box for your reply. You can also answer in slskd.
-- While they wait, other people with the song are asked first. They are not blocked.
-- Once they got a reply, Downtify starts over with them: files of theirs that failed are asked for again, and the songs that failed meanwhile are tried again. If they repeat the same message, the reply did not work and you are told again.
-
-**Downtify never answers for you.** These messages ask for a person, so every reply is what you typed. Chats with anyone Downtify did not ask for a file are not read, and Downtify never marks slskd's messages as read.
-
-The slskd API key needs the role `readwrite` or `administrator`, which downloads need too. Messages are read for 24 hours after someone was last asked for a file, and for as long as they wait for a reply; messages older than 90 days are ignored.
+**Downtify never answers for you.** These messages ask for a person, so every reply is what you typed.
 
 ### Leave files in place
 
