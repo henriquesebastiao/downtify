@@ -1057,6 +1057,9 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_m('POST'), r'^/api/podcasts/subscribe$', USER),
         (_m('PATCH', 'DELETE'), r'^/api/podcasts/shows/\d+$', USER),
         (_m('DELETE'), r'^/api/podcasts/episodes/\d+$', USER),
+        # A paired app may add a watch to its own account, as it may ask
+        # for downloads; changing and removing watches needs a browser.
+        (_m('POST'), r'^/api/monitor/playlists$', CLIENT),
         (_m('POST', 'PATCH', 'DELETE'), r'^/api/monitor/playlists', USER),
         # Where a song came from and what each watch added, and a
         # playlist watch's picture (own watches; every one for an admin).

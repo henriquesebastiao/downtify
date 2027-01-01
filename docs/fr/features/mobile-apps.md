@@ -36,6 +36,8 @@ Un code ne fonctionne qu’**une seule fois**, pendant **cinq minutes**, et l’
 
 Les applications associées peuvent parcourir, lire, aimer, garder des morceaux hors ligne et demander au serveur de télécharger de la musique — mais pas modifier les paramètres ni les identifiants ni supprimer des fichiers ; cela exige la page web, connecté en tant qu’admin.
 
+Elles peuvent aussi ajouter une playlist ou un artiste à vos [surveillances](playlist-monitor.md). Modifier ou supprimer une surveillance nécessite la page web.
+
 **Paramètres → Applications → Se déconnecter partout** dissocie toutes vos applications et vous déconnecte de tous les navigateurs, celui-ci compris. La connexion, les comptes et le mot de passe oublié sont décrits dans [Utilisateurs et connexion](users.md).
 
 ## Trouver le serveur sur votre réseau

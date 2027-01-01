@@ -341,6 +341,10 @@ Podcast episodes: `PUT /api/podcasts/episodes/{id}/playback` with `{ "position_s
 | `499`  | The server stopped a transcode because the client disconnected (you won't normally see it) |
 | `501`  | Transcoding requested but the server has no ffmpeg — use `format=original`                 |
 
+## Watching artists and playlists
+
+`GET /api/monitor/playlists` lists the watches of the account the app is paired to (everyone's for an administrator). `POST /api/monitor/playlists` with `{"url": "…", "new_only": true}` adds one: `409` when it is already watched. Without `new_only`, an artist's whole discography downloads. Changing or removing a watch needs the web page (`403` for a paired device).
+
 ## Library-only policy
 
 `GET /api/server/info` includes the optional boolean `library_only` (default false). Current clients retain it per paired server and react to `music_policy_changed` by refreshing server info. When true, use library search and local file identities, suppress external results, previews, prefetches and streams, and remove stream-only queue entries. The server refuses external music endpoints with HTTP 409. See [Library-only mode](features/library-only.md).

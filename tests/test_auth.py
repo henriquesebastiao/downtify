@@ -48,6 +48,7 @@ from downtify.auth.oidc import OIDCConfig, OIDCProvider
 from downtify.auth.users import hash_password, verify_password
 from downtify.core import paths as core_paths
 from downtify.core.server_identity import ServerIdentity
+from downtify.monitor.core import KIND_ARTIST, PlaylistMonitorDB
 from downtify.services import state as app_state
 from downtify.web import app as web_app
 from downtify.web import routers
@@ -55,6 +56,7 @@ from downtify.web.routes import accounts as account_routes
 from downtify.web.routes import auth as auth_routes
 from downtify.web.routes import download_policy as download_policy_routes
 from downtify.web.routes import mobile as mobile_routes
+from downtify.web.routes import monitor as monitor_routes
 from downtify.web.routes import notifications as notification_routes
 from downtify.web.routes import trash as trash_routes
 from downtify.web.routes import wanted as wanted_routes
@@ -630,7 +632,7 @@ def test_the_signing_key_is_private_and_kept(tmp_path):
         ('POST', '/api/podcasts/subscribe', USER),
         ('PATCH', '/api/podcasts/shows/3', USER),
         ('DELETE', '/api/podcasts/shows/3', USER),
-        ('POST', '/api/monitor/playlists', USER),
+        ('POST', '/api/monitor/playlists', CLIENT),
         ('PATCH', '/api/monitor/playlists/3', USER),
         ('DELETE', '/api/monitor/playlists/3', USER),
         ('POST', '/api/monitor/playlists/3/check', USER),
@@ -787,6 +789,38 @@ def test_a_device_is_a_client_not_an_admin(client):
     assert client.get('/api/auth/devices', headers=headers).status_code == 403
     me = client.get('/api/me', headers=headers).json()
     assert me['user']['username'] == 'admin'
+
+
+def test_a_device_adds_watches_but_does_not_change_them(
+    client, tmp_path, monkeypatch
+):
+    store = app_state.state.auth
+    user = store.users.create('maria', PASSWORD)
+    _device, token = store.create_device('Pixel', user_id=user['id'])
+    headers = {'Authorization': f'Bearer {token}'}
+
+    async def resolved(_url):
+        return KIND_ARTIST, 'UCartist', 'Some Artist'
+
+    db = PlaylistMonitorDB(tmp_path / 'monitor.db')
+    monkeypatch.setattr(app_state.state, 'monitor_db', db)
+    monkeypatch.setattr(monitor_routes, '_resolve_watch_target', resolved)
+    monkeypatch.setattr(
+        monitor_routes.watch_service, 'start_initial_check', lambda *_: None
+    )
+    path = '/api/monitor/playlists'
+    body = {'url': 'https://music.youtube.com/channel/UCartist'}
+
+    assert client.post(path, json=body).status_code == 401
+    added = client.post(path, json=body, headers=headers)
+    assert added.status_code == 200
+    (watch,) = db.list_playlists(user['id'])
+    assert watch.id == added.json()['id']
+
+    own = f'{path}/{watch.id}'
+    changed = client.patch(own, json={'enabled': False}, headers=headers)
+    assert changed.status_code == 403
+    assert client.delete(own, headers=headers).status_code == 403
 
 
 def test_login_with_the_default_admin(client):
