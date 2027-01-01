@@ -637,11 +637,18 @@ class PendingDownloads:
                 (key, str(value)),
             )
 
-    def requeue_failed(self) -> int:
-        """Put every saved failed job back in the queue (as if each was
-        retried), oldest failure first; how many."""
+    def requeue_failed(
+        self, song_ids: Optional[Collection[str]] = None
+    ) -> int:
+        """Put the saved failed jobs (every one, or those of *song_ids*)
+        back in the queue (as if each was retried), oldest failure first;
+        how many."""
 
-        failed = self.failed_rows()
+        failed = [
+            row
+            for row in self.failed_rows()
+            if song_ids is None or row.song_id in song_ids
+        ]
         if not failed:
             return 0
         self.add([

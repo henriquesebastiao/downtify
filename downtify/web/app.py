@@ -128,7 +128,7 @@ from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import likes as like_service
-from downtify.services import ownership
+from downtify.services import ownership, slskd_messages
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
@@ -735,6 +735,9 @@ def build_app() -> FastAPI:
                 cookie_refresh_loop(app_state.state.cookies_store),
                 name='cookie-refresh-loop',
             )
+        # Soulseek users waiting for a reply before they let Downtify
+        # download (downtify/services/slskd_messages.py).
+        app_state.spawn_task(slskd_messages.run(), name='slskd-messages')
         # Served bytes are counted in memory (an event-loop write per
         # response stalled every request); this saves them.
         app_state.spawn_task(

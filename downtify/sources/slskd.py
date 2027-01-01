@@ -277,6 +277,15 @@ def order_by_past_failures(
     )
 
 
+def forget_user(username: str) -> None:
+    """Forget every remembered failure of *username*."""
+
+    with _FAILED_LOCK:
+        _BUSY_PEERS.pop(username, None)
+        for key in [k for k in _FAILED_FILES if k[0] == username]:
+            del _FAILED_FILES[key]
+
+
 def forget_failures() -> None:
     """Forget every remembered failure (tests, and settings changes)."""
 

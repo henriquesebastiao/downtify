@@ -1563,6 +1563,61 @@ async def restore_download_queue() -> int:
     return len(rows)
 
 
+async def retry_failed_jobs(song_ids: Collection[str]) -> int:
+    """Run the failed jobs of *song_ids* again, as if each was retried;
+    how many. Jobs that ended well, run or were taken off the queue
+    meanwhile are left alone, and a paused queue holds them."""
+
+    store = state.pending_downloads
+    if (
+        not song_ids
+        or store is None
+        or state.downloader is None
+        or library_only.enabled(state.settings)
+    ):
+        return 0
+    try:
+        saved = await asyncio.to_thread(store.failed_rows)
+        rows = [
+            row
+            for row in saved
+            if row.song_id in song_ids
+            and (state.download_jobs.get(row.song_id) or {}).get('status')
+            == 'error'
+        ]
+        ids = [row.song_id for row in rows]
+        if not await asyncio.to_thread(store.requeue_failed, ids):
+            return 0
+    except Exception:
+        logger.exception('Could not read the saved failed downloads')
+        return 0
+    jobs: list[Optional[dict[str, Any]]] = []
+    for row in rows:
+        job = state.download_jobs.get(row.song_id)
+        jobs.append(job)
+        if job is None:
+            continue
+        job.pop(SAVED_FAILED, None)
+        job.update(
+            status='queued',
+            progress=0,
+            message='',
+            provider='',
+            filename=None,
+        )
+        await state.connections.broadcast_job(
+            job_users(job),
+            {
+                'song': job['song'],
+                'progress': 0,
+                'message': '',
+                'status': 'queued',
+            },
+        )
+    app_state.spawn_task(_run_restored_queue(rows, jobs), name='queue-retry')
+    return len(rows)
+
+
 async def _restore_failed_jobs(
     store: PendingDownloads, skip: Collection[str]
 ) -> int:
