@@ -123,6 +123,16 @@ Antes de buscar, Downtify pregunta a slskd si tiene sesión iniciada en Soulseek
 
 Mientras la cola está pausada así, Downtify pregunta a slskd cada minuto y reanuda la cola cuando slskd vuelve a iniciar sesión, con un segundo mensaje. Si pulsas tú **Reanudar descargas** (o **Pausar descargas**), tomas el control: Downtify deja de esperar a slskd. Tras un reinicio la cola sigue pausada hasta que la reanudes. `0` lo desactiva.
 
+### Cuando un usuario de Soulseek quiere antes una respuesta
+
+Algunos usuarios de Soulseek no dejan descargar a nadie hasta que una persona les responde, por ejemplo escribiendo una palabra en el chat. Hasta entonces, sus archivos no llegan nunca. Una vez por minuto, Downtify mira en slskd los chats con las personas a las que pidió un archivo, y solo esos:
+
+- Los administradores reciben una [notificación](notifications.md) con el mensaje y las canciones pedidas, y la **Cola** lo muestra con un campo para tu respuesta. También puedes responder en slskd.
+- Hasta entonces se pregunta primero a otras personas que tienen la canción. No se bloquea a nadie.
+- Tras tu respuesta, Downtify vuelve a probar los archivos de esa persona y las canciones que fallaron. Si repite el mismo mensaje, tu respuesta no sirvió y se te avisa de nuevo.
+
+**Downtify nunca responde por ti.** Estos mensajes piden una persona, así que cada respuesta es lo que tú escribiste.
+
 ### Dejar los archivos en su sitio
 
 Con **Dejar los archivos de slskd en su sitio** activado (lo predeterminado), el archivo descargado se queda en la carpeta de slskd: Downtify escribe allí mismo los metadatos, la portada y la letra y lo registra en la biblioteca con una ruta `slskd/…`. La Biblioteca, el reproductor y los archivos M3U usan esa ruta, y se sirve a través de `/media/slskd/…`.

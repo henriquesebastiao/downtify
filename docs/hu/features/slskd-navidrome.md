@@ -123,6 +123,16 @@ A **Letöltések szüneteltetése, ha az slskd nem működik** (Beállítások �
 
 Amíg a sor így szünetel, a Downtify percenként megkérdezi az slskd-t, és folytatja a sort, amint az slskd újra bejelentkezett, egy második üzenettel. Ha te magad nyomod meg a **Letöltések folytatása** (vagy **Letöltések szüneteltetése**) gombot, átveszed az irányítást: a Downtify nem vár tovább az slskd-re. Újraindítás után a sor szünetel, amíg nem folytatod. A `0` kikapcsolja.
 
+### Ha egy Soulseek-felhasználó előbb választ vár
+
+Néhány Soulseek-felhasználó senkinek sem enged letölteni, amíg egy ember nem válaszolt neki, például egy szó beírásával a csevegésben. Addig a fájljaik soha nem érkeznek meg. A Downtify percenként egyszer megnézi az slskd-ben a csevegéseket azokkal, akiktől fájlt kért, és csak azokat:
+
+- Az adminok [értesítést](notifications.md) kapnak az üzenettel és a kért dalokkal, a **Várólista** pedig egy válaszmezővel együtt mutatja. Az slskd-ben is válaszolhatsz.
+- Addig a Downtify először másokat kérdez, akiknél megvan a dal. Senki sincs letiltva.
+- A válaszod után a Downtify újra megpróbálja az illető fájljait és a sikertelen dalokat. Ha ugyanazt az üzenetet ismétli, a válaszod nem működött, és újra értesítést kapsz.
+
+**A Downtify soha nem válaszol helyetted.** Ezek az üzenetek embert kérnek, ezért minden válasz az, amit te írtál be.
+
 ### Fájlok helyben hagyása
 
 Ha a **slskd-fájlok helyben hagyása** be van kapcsolva (alapértelmezés), a letöltött fájl a slskd mappájában marad: a Downtify ott helyben beleírja a metaadatokat, a borítót és a dalszöveget, és `slskd/…` útvonallal regisztrálja a könyvtárban. A Könyvtár, a lejátszó és az M3U-fájlok ezt az útvonalat használják, és a `/media/slskd/…` útvonalon szolgálódik ki.

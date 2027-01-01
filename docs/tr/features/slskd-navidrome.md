@@ -123,6 +123,16 @@ Aramadan önce Downtify, slskd’ye Soulseek’e giriş yapıp yapmadığını s
 
 Kuyruk bu şekilde duraklatılmışken Downtify her dakika slskd’ye sorar ve slskd yeniden giriş yapınca kuyruğu ikinci bir mesajla sürdürür. **İndirmeleri sürdür** (ya da **İndirmeleri duraklat**) düğmesine kendin basarsan kontrol sende olur: Downtify slskd’yi beklemeyi bırakır. Yeniden başlatmadan sonra kuyruk, sen sürdürene kadar duraklatılmış kalır. `0` bunu kapatır.
 
+### Bir Soulseek kullanıcısı önce yanıt istediğinde
+
+Bazı Soulseek kullanıcıları, bir insan onlara yanıt verene kadar (örneğin sohbete bir kelime yazarak) kimsenin indirmesine izin vermez. O zamana kadar dosyaları hiç gelmez. Downtify, dakikada bir kez slskd’de dosya istediği kişilerle olan sohbetlere, yalnızca onlara bakar:
+
+- Yöneticiler, mesajı ve istenen şarkıları içeren bir [bildirim](notifications.md) alır; **Kuyruk** da bunu yanıtın için bir kutuyla gösterir. slskd’de de yanıt verebilirsin.
+- O zamana kadar önce şarkıya sahip başka kişilere sorulur. Kimse engellenmez.
+- Yanıtından sonra Downtify o kişinin dosyalarını ve başarısız olan şarkıları yeniden dener. Aynı mesajı tekrarlarsa yanıtın işe yaramamıştır ve sana yeniden haber verilir.
+
+**Downtify asla senin yerine yanıt vermez.** Bu mesajlar bir insan ister, bu yüzden her yanıt senin yazdığındır.
+
 ### Dosyaları yerinde bırak
 
 **slskd dosyalarını yerinde bırak** açıkken (varsayılan) indirilen dosya slskd klasöründe kalır: Downtify üst verileri, kapağı ve sözleri doğrudan orada içine yazar ve kitaplıkta `slskd/…` yoluyla kaydeder. Kitaplık, oynatıcı ve M3U dosyaları bu yolu kullanır ve `/media/slskd/…` üzerinden sunulur.

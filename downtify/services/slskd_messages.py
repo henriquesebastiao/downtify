@@ -63,13 +63,16 @@ def _song_names(username: str) -> str:
 
 
 def _tell(username: str, texts: list[str]) -> None:
+    # None are left after a reply, until they are asked again.
+    songs = _song_names(username)[:400]
     notifications.emit(
         'slskd_message',
         username,
         # The message is cut, never what follows it.
         '\n'.join(texts)[: ALERT_LIMIT - 500]
-        + f'\n\nAsked for: {_song_names(username)[:400]}\n'
-        'Reply in Downtify: Queue > Messages',
+        + '\n\n'
+        + (f'Asked for: {songs}\n' if songs else '')
+        + 'Reply in Downtify: Queue > Messages',
         limit=ALERT_LIMIT,
     )
 

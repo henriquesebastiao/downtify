@@ -123,6 +123,16 @@ Antes de buscar, o Downtify pergunta ao slskd se ele está conectado ao Soulseek
 
 Enquanto a fila está pausada assim, o Downtify pergunta ao slskd a cada minuto e retoma a fila quando o slskd voltar a se conectar, com uma segunda mensagem. Se você mesmo apertar **Retomar downloads** (ou **Pausar downloads**), assume o controle: o Downtify para de esperar pelo slskd. Depois de reiniciar, a fila continua pausada até você retomá-la. `0` desativa.
 
+### Quando um usuário do Soulseek quer uma resposta antes
+
+Alguns usuários do Soulseek não deixam ninguém baixar antes que uma pessoa responda, por exemplo digitando uma palavra no chat. Até lá, os arquivos deles nunca chegam. Uma vez por minuto, o Downtify olha no slskd os chats com as pessoas a quem pediu um arquivo, e somente esses:
+
+- Os administradores recebem uma [notificação](notifications.md) com a mensagem e as músicas pedidas, e a **Fila** a mostra com um campo para sua resposta. Você também pode responder no slskd.
+- Até lá, outras pessoas que têm a música são consultadas primeiro. Ninguém é bloqueado.
+- Depois da sua resposta, o Downtify tenta de novo os arquivos dessa pessoa e as músicas que falharam. Se ela repetir a mesma mensagem, sua resposta não funcionou e você é avisado outra vez.
+
+**O Downtify nunca responde por você.** Essas mensagens pedem uma pessoa, então cada resposta é o que você digitou.
+
 ### Deixar os arquivos no lugar
 
 Com **Deixar os arquivos do slskd no lugar** ligado (o padrão), o arquivo baixado fica na pasta do slskd: o Downtify grava nele ali mesmo os metadados, a capa e a letra e o registra na biblioteca com um caminho `slskd/…`. A Biblioteca, o player e os arquivos M3U usam esse caminho, e ele é servido por `/media/slskd/…`.

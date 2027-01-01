@@ -123,6 +123,16 @@ Vor der Suche fragt Downtify slskd, ob es bei Soulseek angemeldet ist. Ist es da
 
 Solange die Warteschlange so pausiert ist, fragt Downtify slskd jede Minute und setzt die Warteschlange fort, sobald slskd wieder angemeldet ist, mit einer zweiten Nachricht. Drückst du selbst **Downloads fortsetzen** (oder **Downloads pausieren**), übernimmst du: Downtify wartet nicht mehr auf slskd. Nach einem Neustart bleibt die Warteschlange pausiert, bis du sie fortsetzt. `0` schaltet das aus.
 
+### Wenn ein Soulseek-Nutzer zuerst eine Antwort will
+
+Manche Soulseek-Nutzer lassen niemanden herunterladen, bevor ihnen ein Mensch geantwortet hat, zum Beispiel mit einem Wort im Chat. Bis dahin kommen ihre Dateien nie an. Einmal pro Minute sieht Downtify in slskd die Chats mit den Leuten an, die es um eine Datei gebeten hat, und nur diese:
+
+- Admins bekommen eine [Benachrichtigung](notifications.md) mit der Nachricht und den angefragten Songs, und die **Warteschlange** zeigt sie mit einem Feld für deine Antwort. Du kannst auch in slskd antworten.
+- Bis dahin werden zuerst andere Leute gefragt, die den Song haben. Niemand wird blockiert.
+- Nach deiner Antwort versucht Downtify die Dateien dieser Person und die fehlgeschlagenen Songs erneut. Wiederholt sie dieselbe Nachricht, hat deine Antwort nicht funktioniert, und du wirst wieder benachrichtigt.
+
+**Downtify antwortet nie für dich.** Diese Nachrichten fragen nach einem Menschen, deshalb ist jede Antwort das, was du getippt hast.
+
 ### Dateien an Ort und Stelle lassen
 
 Ist **slskd-Dateien an Ort und Stelle lassen** an (Standard), bleibt die heruntergeladene Datei im slskd-Ordner: Downtify schreibt Metadaten, Cover und Songtext direkt dort hinein und registriert sie in der Bibliothek unter einem `slskd/…`-Pfad. Bibliothek, Player und M3U-Dateien nutzen diesen Pfad, und er wird über `/media/slskd/…` ausgeliefert.

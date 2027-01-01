@@ -232,6 +232,16 @@ def test_reply_typed_in_slskd_starts_fresh(server, alerts):
     assert slskd_contacts.contacts.songs('flaky') == []
 
 
+def test_alert_without_songs_names_none(server, alerts):
+    _asked('flaky')
+    slskd_contacts.contacts.clear_songs('flaky')
+    server.add('flaky', 'In', SEED, 60)
+    _check()
+    ((_event, _title, text),) = alerts
+    assert SEED in text
+    assert 'Asked for' not in text
+
+
 def test_song_that_arrived_meanwhile_is_not_queued(server):
     _asked('flaky', _song('s1'))
     _failed(_song('s1'))
