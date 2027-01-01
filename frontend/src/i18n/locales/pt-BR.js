@@ -2193,7 +2193,7 @@ export default {
     failed: 'Não deu certo. O Downtify ainda está acessível?',
     removedTitle: 'Músicas esquecidas porque o arquivo sumiu ({count})',
     removedBody:
-      'Uma vez por hora o Downtify confere as músicas que os monitoramentos baixaram. Uma música cujo arquivo não está em nenhuma pasta da biblioteca é esquecida, e o monitoramento a baixa de novo na próxima verificação.',
+      'Uma vez por hora o Downtify confere as músicas que os monitoramentos baixaram. Uma música cujo arquivo não está em nenhuma pasta da biblioteca é esquecida, e o monitoramento a baixa de novo na próxima verificação. As músicas que uma tarefa converteu, melhorou ou substituiu não sumiram e não aparecem aqui.',
     clear: 'Limpar lista',
   },
   watchProgress: {

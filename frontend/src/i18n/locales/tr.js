@@ -2185,7 +2185,7 @@ export default {
     failed: "Olmadı. Downtify'a hâlâ erişilebiliyor mu?",
     removedTitle: 'Dosyası kaybolduğu için unutulan şarkılar ({count})',
     removedBody:
-      'Downtify saatte bir, izlemelerin indirdiği şarkıları kontrol eder. Dosyası hiçbir kütüphane klasöründe bulunmayan şarkı unutulur ve izlemesi onu bir sonraki kontrolde yeniden indirir.',
+      'Downtify saatte bir, izlemelerin indirdiği şarkıları kontrol eder. Dosyası hiçbir kütüphane klasöründe bulunmayan şarkı unutulur ve izlemesi onu bir sonraki kontrolde yeniden indirir. Bir görevin dönüştürdüğü, yükselttiği veya değiştirdiği şarkılar kaybolmamıştır ve burada listelenmez.',
     clear: 'Listeyi temizle',
   },
   watchProgress: {

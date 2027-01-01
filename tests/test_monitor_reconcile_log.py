@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import pytest
 
+from downtify.library.track_index import TrackIndex
 from downtify.monitor import core as monitor
 from downtify.monitor import reconcile_log
 from downtify.monitor.core import PlaylistMonitorDB
+from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.web.routes import monitor as monitor_routes
 
 
@@ -176,3 +179,141 @@ def test_the_forget_route_says_how_many_it_forgot(tmp_path, log, monkeypatch):
     assert result['forgotten'] == 60
     assert len(result['removed']) == 60
     assert result['held'] is None
+
+
+# ── Songs a task replaced ────────────────────────────────────────────────
+
+
+def _replaced(store, old: str, new: str) -> None:
+    store.save_prepared({
+        'old_file': old,
+        'run_id': 0,
+        'new_file': new,
+        'old_key': old,
+        'new_key': new,
+        'old_sha': '',
+        'new_sha': '',
+        'new_metadata': {},
+        'catalog': {},
+        'delete_original': True,
+    })
+    store.mark(old, 'removed', deleted=True)
+
+
+@pytest.fixture
+def library(tmp_path):
+    path = tmp_path / 'library.db'
+    return SimpleNamespace(
+        replacements=AudioReplacementStore(path), index=TrackIndex(path)
+    )
+
+
+def _sweep_with(db, tmp_path, library):
+    return _sweep(
+        db,
+        tmp_path,
+        replacements=library.replacements,
+        track_index=library.index,
+    )
+
+
+def test_a_replaced_song_follows_its_new_file(tmp_path, log, library):
+    # Converted, upgraded or merged: the watch's record still says the
+    # old name, but nothing was lost.
+    db, watch = _watch_with(tmp_path, present=1, missing=1)
+    (tmp_path / 'gone0 (HQ).mp3').write_bytes(b'')
+    _replaced(library.replacements, 'gone0.mp3', 'gone0 (HQ).mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 0
+
+    assert db.get_track_filenames(watch.id)['gone0'] == 'gone0 (HQ).mp3'
+    assert log.status()['removed'] == []
+
+
+def test_a_song_replaced_twice_follows_to_the_last_file(
+    tmp_path, log, library
+):
+    db, watch = _watch_with(tmp_path, present=1, missing=1)
+    (tmp_path / 'third.mp3').write_bytes(b'')
+    _replaced(library.replacements, 'gone0.mp3', 'second.flac')
+    _replaced(library.replacements, 'second.flac', 'third.mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 0
+    assert db.get_track_filenames(watch.id)['gone0'] == 'third.mp3'
+
+
+def test_replacements_that_point_at_each_other_end(tmp_path, log, library):
+    db, _ = _watch_with(tmp_path, present=1, missing=1)
+    _replaced(library.replacements, 'gone0.mp3', 'other.mp3')
+    _replaced(library.replacements, 'other.mp3', 'gone0.mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 1
+
+
+def test_a_replacement_that_is_gone_too_is_listed(tmp_path, log, library):
+    db, watch = _watch_with(tmp_path, present=1, missing=1)
+    _replaced(library.replacements, 'gone0.mp3', 'gone0 (HQ).mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 1
+
+    assert 'gone0' not in db.get_track_filenames(watch.id)
+    assert [r['track_id'] for r in log.status()['removed']] == ['gone0']
+
+
+def test_a_song_the_library_has_elsewhere_is_followed(tmp_path, log, library):
+    db, watch = _watch_with(tmp_path, present=1, missing=0)
+    track_id = '0dMDaYjkftM7TED4unjgrZ'
+    db.mark_track_downloaded(watch.id, track_id, 'dennis marcus - Drum.mp3')
+    (tmp_path / 'dennsgh - Drum.mp3').write_bytes(b'')
+    library.index.register(track_id, 'dennsgh - Drum.mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 0
+    assert db.get_track_filenames(watch.id)[track_id] == 'dennsgh - Drum.mp3'
+
+
+def test_replaced_songs_do_not_hold_a_sweep(tmp_path, log, library):
+    # Converting a whole library isn't a folder that is away.
+    db, _ = _watch_with(tmp_path, present=0, missing=60)
+    for i in range(60):
+        (tmp_path / f'new{i}.mp3').write_bytes(b'')
+        _replaced(library.replacements, f'gone{i}.mp3', f'new{i}.mp3')
+
+    assert _sweep_with(db, tmp_path, library) == 0
+    assert log.status()['held'] is None
+
+
+def _status(monkeypatch, db, tmp_path, library):
+    state = monitor_routes.state
+    monkeypatch.setattr(state, 'monitor_db', db)
+    monkeypatch.setattr(state, 'downloader', _Downloader(tmp_path))
+    monkeypatch.setattr(state, 'settings', {})
+    monkeypatch.setattr(state, 'audio_replacements', library.replacements)
+    monkeypatch.setattr(state, 'track_index', library.index)
+    return monitor_routes.monitor_reconcile_status()
+
+
+def test_a_song_that_is_back_leaves_the_list(
+    tmp_path, log, library, monkeypatch
+):
+    db, watch = _watch_with(tmp_path, present=1, missing=2)
+    _sweep(db, tmp_path)
+    # The watch downloaded one of them again, under another name.
+    (tmp_path / 'back.mp3').write_bytes(b'')
+    db.mark_track_downloaded(watch.id, 'gone0', 'back.mp3')
+
+    status = _status(monkeypatch, db, tmp_path, library)
+
+    assert [r['track_id'] for r in status['removed']] == ['gone1']
+
+
+def test_a_listed_song_found_replaced_leaves_the_list(
+    tmp_path, log, library, monkeypatch
+):
+    db, _ = _watch_with(tmp_path, present=1, missing=2)
+    _sweep(db, tmp_path)
+    (tmp_path / 'new.mp3').write_bytes(b'')
+    _replaced(library.replacements, 'gone0.mp3', 'new.mp3')
+
+    status = _status(monkeypatch, db, tmp_path, library)
+
+    assert [r['track_id'] for r in status['removed']] == ['gone1']

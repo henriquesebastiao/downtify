@@ -2235,7 +2235,7 @@ export default {
     failed: 'Cela n’a pas fonctionné. Downtify est-il toujours joignable ?',
     removedTitle: 'Titres oubliés car leur fichier a disparu ({count})',
     removedBody:
-      'Une fois par heure, Downtify vérifie les titres téléchargés par les suivis. Un titre dont le fichier n’est plus dans aucun dossier de la bibliothèque est oublié, et son suivi le retélécharge à la prochaine vérification.',
+      'Une fois par heure, Downtify vérifie les titres téléchargés par les suivis. Un titre dont le fichier n’est plus dans aucun dossier de la bibliothèque est oublié, et son suivi le retélécharge à la prochaine vérification. Les titres qu’une tâche a convertis, améliorés ou remplacés ne sont pas perdus et ne figurent pas ici.',
     clear: 'Vider la liste',
   },
   watchProgress: {

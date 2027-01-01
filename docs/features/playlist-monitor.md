@@ -38,7 +38,7 @@ The external folder list is read again on every hourly sweep, so saving or reord
 
 A temporarily unavailable mount looks the same as deleted files, so a sweep that would forget at least 50 songs and at least a tenth of all of them forgets none: it looks like a folder that is away (a network share that didn't mount, a drive that's asleep), and forgetting them would make every watch download its songs again. The Monitor page then says how many are missing, with the first 50 of them; nothing downloads again until you decide. Once the folder is back, the next sweep finds them and the notice goes away by itself. If they really are gone, an admin clicks **Forget them** and their watches download them again.
 
-Songs a sweep did forget are listed on the Monitor page too, for admins, under **Songs forgotten because their file is gone**: the file, the watch it belonged to and when (the newest 500, kept across restarts). **Clear list** empties it; that changes nothing else.
+Songs a sweep did forget are listed on the Monitor page too, for admins, under **Songs forgotten because their file is gone**: the file, the watch it belonged to and when (the newest 500, kept across restarts). A song that a task converted, upgraded, replaced or merged into its duplicate isn't gone: its record follows it to the new file and it isn't listed. A listed song that is back leaves the list by itself. **Clear list** empties it; that changes nothing else.
 
 A watch is never checked twice at the same time. Adding a watch starts its first check immediately; if that check is still downloading when the next scheduled sweep comes around, the sweep skips the watch instead of starting a second, overlapping download of the same tracks.
 

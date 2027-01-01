@@ -748,6 +748,8 @@ def build_app() -> FastAPI:
                 db=app_state.state.monitor_db,
                 get_downloader=lambda: app_state.state.downloader,
                 settings=app_state.state.settings,
+                replacements=app_state.state.audio_replacements,
+                track_index=app_state.state.track_index,
             ),
             name='reconcile-loop',
         )

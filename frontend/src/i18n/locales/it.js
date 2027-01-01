@@ -2216,7 +2216,7 @@ export default {
     failed: 'Non ha funzionato. Downtify è ancora raggiungibile?',
     removedTitle: "Brani dimenticati perché il file non c'è più ({count})",
     removedBody:
-      "Una volta all'ora Downtify controlla i brani scaricati dai monitoraggi. Un brano il cui file non è più in nessuna cartella della libreria viene dimenticato e il suo monitoraggio lo riscarica al prossimo controllo.",
+      "Una volta all'ora Downtify controlla i brani scaricati dai monitoraggi. Un brano il cui file non è più in nessuna cartella della libreria viene dimenticato e il suo monitoraggio lo riscarica al prossimo controllo. I brani che un’attività ha convertito, migliorato o sostituito non sono persi e non compaiono qui.",
     clear: 'Svuota elenco',
   },
   watchProgress: {

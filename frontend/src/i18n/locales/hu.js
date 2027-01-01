@@ -2203,7 +2203,7 @@ export default {
     failed: 'Nem sikerült. Elérhető még a Downtify?',
     removedTitle: 'Elfelejtett dalok, mert hiányzik a fájljuk ({count})',
     removedBody:
-      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti.',
+      'Óránként egyszer a Downtify ellenőrzi a figyelések által letöltött dalokat. Az a dal, amelynek fájlja egyik könyvtármappában sincs meg, elfelejtődik, és a figyelése a következő ellenőrzéskor újra letölti. Azok a dalok, amelyeket egy feladat átalakított, feljavított vagy lecserélt, nem vesztek el, és itt nem szerepelnek.',
     clear: 'Lista ürítése',
   },
   watchProgress: {

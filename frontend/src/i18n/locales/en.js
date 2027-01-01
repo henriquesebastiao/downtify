@@ -2160,7 +2160,7 @@ export default {
     failed: "That didn't work. Is Downtify still reachable?",
     removedTitle: 'Songs forgotten because their file is gone ({count})',
     removedBody:
-      'Once an hour Downtify checks the songs watches downloaded. A song whose file is gone from every library folder is forgotten, and its watch downloads it again at its next check.',
+      "Once an hour Downtify checks the songs watches downloaded. A song whose file is gone from every library folder is forgotten, and its watch downloads it again at its next check. Songs a task converted, upgraded or replaced aren't gone and aren't listed.",
     clear: 'Clear list',
   },
   watchProgress: {
