@@ -36,6 +36,8 @@ Ein Code funktioniert **einmal**, **fünf Minuten** lang, und das Ausprobieren f
 
 Gekoppelte Apps können stöbern, abspielen, liken, Songs offline behalten und den Server bitten, Musik herunterzuladen — aber keine Einstellungen oder Zugangsdaten ändern und keine Dateien löschen; das erfordert die Webseite, als Admin angemeldet.
 
+Sie können auch eine Playlist oder einen Künstler zu deinen [Beobachtungen](playlist-monitor.md) hinzufügen. Zum Ändern oder Entfernen einer Beobachtung braucht es die Webseite.
+
 **Einstellungen → Apps → Überall abmelden** trennt alle deine Apps und meldet dich in jedem Browser ab, diesen eingeschlossen. Anmeldung, Konten und ein vergessenes Passwort stehen unter [Benutzer und Anmeldung](users.md).
 
 ## Den Server im Netzwerk finden

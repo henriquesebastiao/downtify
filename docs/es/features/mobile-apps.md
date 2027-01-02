@@ -36,6 +36,8 @@ Un código funciona **una vez**, durante **cinco minutos**, y probar códigos er
 
 Las apps vinculadas pueden navegar, reproducir, dar «me gusta», guardar canciones sin conexión y pedir al servidor que descargue música — pero no cambiar ajustes ni credenciales ni borrar archivos; eso requiere la página web, con la sesión iniciada como admin.
 
+También pueden añadir una playlist o un artista a tus [vigilancias](playlist-monitor.md). Para cambiar o quitar una vigilancia hace falta la página web.
+
 **Ajustes → Apps → Cerrar sesión en todas partes** desvincula todas tus apps y cierra tu sesión en todos los navegadores, incluido este. El inicio de sesión, las cuentas y la contraseña olvidada están en [Usuarios e inicio de sesión](users.md).
 
 ## Encontrar el servidor en tu red

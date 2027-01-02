@@ -38,6 +38,8 @@ The server keeps a successful pairing's confirmation available until one minute 
 
 Paired apps can browse, play, like, keep songs offline and ask the server to download music — but not change settings, credentials or delete files; that needs the web page, signed in as an admin.
 
+They can also add a playlist or an artist to your [watches](playlist-monitor.md). Changing or removing a watch needs the web page.
+
 **Settings → Apps → Sign out everywhere** unpairs every app of yours and signs you out of every browser, this one included. Signing in, accounts and a forgotten password are in [Users & Sign-in](users.md).
 
 ## Finding the server on your network
