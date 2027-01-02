@@ -182,6 +182,15 @@ describe('usePlayer queue', () => {
     expect(upcoming()).toEqual(['Two', 'Three'])
   })
 
+  it('recovers the seek range when the metadata event was missed', () => {
+    const audio = player.getAudio()
+    audio.duration = 180
+    audio.listeners.timeupdate()
+    expect(player.duration.value).toBe(180)
+    player.seekRatio(0.75)
+    expect(audio.currentTime).toBe(135)
+  })
+
   it('queues tracks next or last', () => {
     player.enqueue(['B - Last.mp3'])
     player.playNext(['B - Next.mp3'])

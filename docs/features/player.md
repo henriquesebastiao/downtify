@@ -8,7 +8,7 @@ Downtify ships with a web player so you can listen to your downloaded music with
 
 ## Player bar
 
-While a track is loaded, a player bar floats at the bottom of every page: cover art, title and artist, shuffle, previous, play/pause, next, repeat, elapsed/total time, and shortcuts to the lyrics and up-next panels (the lyrics one can be [hidden](#hiding-the-lyrics)). On wide screens it also has a volume slider and a seek bar along its top edge; on phones it shows a thin progress line instead. Previous, play/pause, next and the volume always stay on the bar (phones use the device's volume buttons). When the bar is too narrow for the rest, they move into its **More controls** (⋯) menu one at a time, least used first: the close button, then finding similar songs, the in-library mark, lyrics, up next and Now playing, the like button, shuffle, repeat and lastly the time. In a very narrow bar the volume slider becomes a button that opens it.
+While a track is loaded, a player bar floats at the bottom of every page: cover art, title and artist, shuffle, previous, play/pause, next, repeat, elapsed/total time, and shortcuts to the lyrics and up-next panels (the lyrics one can be [hidden](#hiding-the-lyrics)). On wide screens it also has a volume slider and a seek bar along its top edge; on phones, tap or drag the thin line along the bottom to seek. Previous, play/pause, next and the volume always stay on the bar (phones use the device's volume buttons). When the bar is too narrow for the rest, they move into its **More controls** (⋯) menu one at a time, least used first: the close button, then finding similar songs, the in-library mark, lyrics, up next and Now playing, the like button, shuffle, repeat and lastly the time. In a very narrow bar the volume slider becomes a button that opens it.
 
 Next to the title there is a heart to [like the song](liked-songs.md); phones leave it out of the bar to keep room for the title, and have it in **Now playing** and in the track lists instead.
 
@@ -63,6 +63,12 @@ This only changes what the player shows. Your files keep the lyrics Downtify emb
 
 Like the theme and the equalizer, the choice is saved in the browser (`localStorage`), so it is per device and per browser, not per Downtify server — you can hide the lyrics on a phone and keep them on a desktop.
 
+**Crossfade**
+
+In **Settings → General → Player**, choose **Crossfade** to blend the end of one library song into the next for up to 12 seconds. The setting is saved in this browser and starts at **Off**. It uses Web Audio and applies to automatic changes only.
+
+Podcasts, streams, synchronized playback on multiple speakers, repeat-one and the end-of-track sleep timer keep their usual behavior. Very short tracks and songs that cannot start in time also use the normal transition.
+
 ## Equalizer
 
 A ten-band graphic equalizer, in the **Equalizer** panel of Now playing (or press `E`). It's marked **Experimental**: it may still change, and it may misbehave in some browsers (see [Browser support](#browser-support)).
@@ -79,7 +85,7 @@ The settings are saved in the browser (`localStorage`) and apply to everything y
 
 ### Browser support
 
-The equalizer uses the Web Audio API, available in all current browsers. Until you switch it on, playback doesn't touch Web Audio at all. Once it's on, audio for the rest of the visit runs through it — switching off just flattens every band.
+The equalizer uses the Web Audio API, available in all current browsers. Crossfade and volume normalization also use Web Audio. Once it's on, audio for the rest of the visit runs through it — switching off just flattens every band.
 
 ::: warning Safari on iPhone and iPad
 iOS may pause Web Audio when the screen locks or you switch apps, which stops playback while the equalizer is on. If you listen with the screen off, turn the equalizer off and reload the page.
@@ -149,7 +155,7 @@ Accuracy: after a few seconds the devices settle within about 30 ms of each othe
 
 Shortcuts are ignored while you type in a field or while a dialog is open.
 
-The player also reports the current track to the operating system (Media Session), so lock-screen controls, headset buttons and keyboard media keys work, with the cover shown where the system supports it.
+The player reports the current track, cover, duration and playback position to the operating system through Media Session. On supported lock screens you can drag the timeline to seek or use the previous and next buttons to change tracks. On iPhone and iPad the player requests track buttons for music and keeps the ten-second jumps for podcasts. The browser and operating system decide which controls appear. Headset and keyboard media keys also work.
 
 ## How it works
 

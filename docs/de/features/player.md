@@ -8,7 +8,7 @@ Downtify bringt einen Web-Player mit, damit du deine heruntergeladene Musik ohne
 
 ## Player-Leiste
 
-Solange ein Titel geladen ist, schwebt unten auf jeder Seite eine Player-Leiste: Cover, Titel und Künstler, Zufall, Zurück, Play/Pause, Weiter, Wiederholen, verstrichene/Gesamtzeit und Verknüpfungen zu den Panels für Songtext und Als Nächstes (das für den Songtext lässt sich [ausblenden](#hiding-the-lyrics)). Auf breiten Bildschirmen hat sie außerdem einen Lautstärkeregler und an ihrer Oberkante eine Suchleiste; am Handy schrumpft sie auf das Wesentliche und zeigt eine dünne Fortschrittslinie.
+Solange ein Titel geladen ist, schwebt unten auf jeder Seite eine Player-Leiste: Cover, Titel und Künstler, Zufall, Zurück, Play/Pause, Weiter, Wiederholen, verstrichene/Gesamtzeit und Verknüpfungen zu den Panels für Songtext und Als Nächstes (das für den Songtext lässt sich [ausblenden](#hiding-the-lyrics)). Auf breiten Bildschirmen hat sie außerdem einen Lautstärkeregler und an ihrer Oberkante eine Suchleiste; am Handy kannst du durch Tippen oder Ziehen auf der dünnen Linie am unteren Rand vor- und zurückspulen.
 
 Neben dem Titel ist ein Herz, um den [Song zu liken](liked-songs.md); das Handy lässt es in der Leiste weg, um Platz für den Titel zu lassen, und hat es stattdessen in **Wiedergabe** und in den Titellisten.
 
@@ -50,6 +50,12 @@ Das ändert nur, was der Player zeigt. Deine Dateien behalten die Songtexte, die
 
 Wie das Thema und der Equalizer wird die Wahl im Browser gespeichert (`localStorage`), gilt also pro Gerät und pro Browser, nicht pro Downtify-Server — du kannst die Songtexte am Handy ausblenden und am Desktop behalten.
 
+**Überblenden**
+
+Unter **Einstellungen → Allgemein → Player → Überblenden** kannst du Bibliothekstitel beim automatischen Wechsel bis zu 12 Sekunden überlappen lassen. Die Einstellung gilt für diesen Browser, nutzt Web Audio und steht anfangs auf **Aus**.
+
+Bei Podcasts, Streams, gleichzeitiger Tonausgabe auf mehreren Geräten, Titelwiederholung und einem Sleep-Timer bis zum Titelende bleibt der normale Wechsel erhalten. Das gilt auch für sehr kurze Titel und wenn der nächste Titel zu spät lädt.
+
 ## Equalizer
 
 Ein grafischer Zehnband-Equalizer im Panel **Equalizer** von Wiedergabe (oder drücke `E`). Er ist als **Experimentell** gekennzeichnet: Er kann sich noch ändern und in manchen Browsern Probleme machen (siehe [Browser-Unterstützung](#browser-support)).
@@ -66,7 +72,7 @@ Die Einstellungen werden im Browser gespeichert (`localStorage`) und gelten für
 
 ### Browser-Unterstützung
 
-Der Equalizer nutzt die Web Audio API, in allen aktuellen Browsern verfügbar. Bis du ihn einschaltest, berührt die Wiedergabe Web Audio gar nicht. Ist er an, läuft das Audio für den Rest des Besuchs durch ihn — Ausschalten flacht nur alle Bänder ab.
+Der Equalizer nutzt die Web Audio API, in allen aktuellen Browsern verfügbar. Auch Überblenden und Lautstärkeanpassung nutzen Web Audio. Ist er an, läuft das Audio für den Rest des Besuchs durch ihn — Ausschalten flacht nur alle Bänder ab.
 
 ::: warning Safari auf iPhone und iPad
 iOS kann Web Audio pausieren, wenn der Bildschirm sperrt oder du die App wechselst, was die Wiedergabe bei eingeschaltetem Equalizer stoppt. Hörst du mit ausgeschaltetem Bildschirm, schalte den Equalizer aus und lade die Seite neu.
@@ -136,7 +142,7 @@ Genauigkeit: Nach wenigen Sekunden liegen die Geräte etwa 30 ms auseinander (da
 
 Kürzel werden ignoriert, während du in ein Feld tippst oder ein Dialog offen ist.
 
-Der Player meldet den aktuellen Titel auch dem Betriebssystem (Media Session), sodass Sperrbildschirm-Steuerung, Headset-Tasten und Medientasten der Tastatur funktionieren, mit dem Cover, wo das System es unterstützt.
+Der Player meldet dem Betriebssystem über die Media Session den Titel, das Cover, die Dauer und die Abspielposition. Auf unterstützten Sperrbildschirmen kannst du die Zeitleiste zum Spulen ziehen und mit den Pfeiltasten den Titel wechseln. Auf iPhone und iPad fordert der Player für Musik die Tasten zum Titelwechsel an. Bei Podcasts bleiben die Zehn-Sekunden-Sprünge erhalten. Welche Bedienelemente erscheinen, entscheiden Browser und Betriebssystem. Auch die Medientasten am Headset und an der Tastatur funktionieren.
 
 ## So funktioniert es
 

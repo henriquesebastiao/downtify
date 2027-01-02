@@ -14,6 +14,7 @@ const EVENTS = ['pointerdown', 'keydown', 'touchend']
  * Play, then pause, a silent sound on `audio` so the browser lets it play
  * later without a touch. An element that plays, or that holds a song, is
  * left exactly as it is; an empty one gets its (empty) state back.
+ * The end callback reports whether the browser allowed playback.
  */
 export function unlockAudio(audio, { begin, end } = {}) {
   if (!audio) return false
@@ -21,22 +22,25 @@ export function unlockAudio(audio, { begin, end } = {}) {
   const volume = audio.volume
   const muted = audio.muted
   begin?.()
-  const restore = () => {
-    audio.pause()
-    audio.removeAttribute('src')
-    audio.load?.()
-    audio.volume = volume
+  const restore = (allowed = true) => {
+    // A tap on Play can replace the silent clip before play() settles.
+    if (audio.src === SILENT_WAV) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load?.()
+      audio.volume = volume
+    }
     audio.muted = muted
-    end?.()
+    end?.(allowed)
   }
   try {
     audio.muted = true
     audio.src = SILENT_WAV
     const result = audio.play()
-    if (result?.then) result.then(restore, restore)
+    if (result?.then) result.then(restore, () => restore(false))
     else restore()
   } catch {
-    restore()
+    restore(false)
   }
   return true
 }

@@ -69,6 +69,26 @@ describe('resumeQueue ("Continue here")', () => {
     expect(player.playlist.value.map((t) => t.title)).toEqual(['A', 'B', 'C'])
   })
 
+  // WebKit only finishes a jump made before the first play on iOS when the
+  // page asked for no more than the metadata.
+  it.each([
+    ['iPhone', 'metadata'],
+    ['desktop', 'auto'],
+  ])('restores the last position on %s', async (userAgent, preload) => {
+    vi.stubGlobal('navigator', { userAgent })
+    const saved = { tracks: [lib('A')], index: 0, time: 42 }
+    localStorage.getItem = (key) =>
+      key === 'downtify-player-session' ? JSON.stringify(saved) : null
+    vi.resetModules()
+    await import('../model/player.js')
+    vi.unstubAllGlobals()
+    const audio = audios.list.at(-1)
+    audio.duration = 200
+    audio.fire('loadedmetadata')
+    expect(audio.currentTime).toBe(42)
+    expect(audio.preload).toBe(preload)
+  })
+
   it('does nothing with an empty queue', () => {
     player.resumeQueue([], { index: 0, at: 10 })
     expect(player.currentTrack.value).toBeNull()

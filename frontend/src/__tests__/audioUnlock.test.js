@@ -48,6 +48,18 @@ describe('unlockAudio', () => {
     expect(end).toHaveBeenCalledTimes(1)
   })
 
+  it('does not unload a song started by the same gesture', async () => {
+    const el = fakeAudio()
+    unlockAudio(el)
+    el.src = '/downloads/first.mp3'
+    el.paused = false
+    await Promise.resolve()
+    expect(el.src).toBe('/downloads/first.mp3')
+    expect(el.paused).toBe(false)
+    expect(el.muted).toBe(false)
+    expect(el.load).not.toHaveBeenCalled()
+  })
+
   it('restores the element even when the browser refuses', async () => {
     const el = fakeAudio()
     el.play = vi.fn(() => Promise.reject(new Error('NotAllowed')))

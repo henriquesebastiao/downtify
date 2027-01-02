@@ -359,7 +359,7 @@ function emitState() {
       title: track.title || '',
       artist: (track.artists || []).join(', ') || track.artist || '',
       album: track.album || '',
-      duration: Number(track.duration) || 0,
+      duration: Number(track.duration) || player.duration?.value || 0,
     },
     index: player.currentIndex.value,
     position: player.getAudio().currentTime,
@@ -380,10 +380,16 @@ function startLeading() {
     () => [player.isPlaying.value, player.currentTrack.value?.file],
     () => emitState()
   )
-  const audio = player.getAudio()
   const onSeeked = () => emitState()
-  audio.addEventListener?.('seeked', onSeeked)
-  audioCleanup = () => audio.removeEventListener?.('seeked', onSeeked)
+  audioCleanup = watch(
+    () => player.currentIndex?.value,
+    (_, __, onCleanup) => {
+      const audio = player.getAudio()
+      audio.addEventListener?.('seeked', onSeeked)
+      onCleanup(() => audio.removeEventListener?.('seeked', onSeeked))
+    },
+    { immediate: true }
+  )
 }
 
 // ── Follower ─────────────────────────────────────────────────────────
@@ -729,6 +735,15 @@ function takeOver(handover) {
  */
 function applyOutput(wasRole) {
   const player = usePlayer()
+  // Auto-sync often leaves the other devices as silent remotes.
+  // Only simultaneous speakers need identical transition timing.
+  player.setSoleOutput?.(
+    role.value === 'leader' &&
+      sounds.value &&
+      group.value.members.every(
+        (member) => isSelf(member) || member.output === false
+      )
+  )
   const silent = Boolean(role.value) && !sounds.value
   if (silent && !wasSilent) player.releaseAudio?.()
   if (!silent && wasSilent) {
