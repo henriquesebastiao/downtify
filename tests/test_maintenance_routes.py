@@ -2924,6 +2924,7 @@ def test_view_has_section_counts(client, rig, monkeypatch, tmp_path):
         'youtube-upgrade': {'count': None},
         'low-bitrate': {'count': None},
         'doctor': {'count': None},
+        'wrong-songs': {'count': None},
         'ai-helper': {
             'running': False,
             'waiting': 0,

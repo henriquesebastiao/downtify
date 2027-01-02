@@ -37,6 +37,7 @@ icon: lucide/activity
 - [音乐库升级](library-upgrade.md)的扫描和运行（歌词、封面、标签等）；
 - [升级 YouTube 下载](youtube-upgrade.md)；
 - [重新检查没有 slskd 副本的歌曲](youtube-upgrade.md#rechecking)；
+- [错误的歌曲](wrong-songs.md)：检查、深入试听和立即替换；
 - 每个 [Doctor](doctor.md) 任务，例如健康检查、查找损坏的歌曲、转换为 MP3、slskd 和 Navidrome 检查以及合并重复项；
 - [低码率](low-bitrate-report.md)歌曲搜索，以及用更好的版本替换歌曲；
 - 响度扫描（[音量标准化](playback-normalization.md)）；

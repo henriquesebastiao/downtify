@@ -37,6 +37,7 @@ Minden feladat, amely az egész könyvtáradat ellenőrzi vagy módosítja, a so
 - a [könyvtárfrissítés](library-upgrade.md), a vizsgálata és a futása (dalszövegek, borítók, címkék stb.);
 - a [YouTube-letöltések javítása](youtube-upgrade.md);
 - az [slskd-másolat nélküli dalok újraellenőrzése](youtube-upgrade.md#rechecking);
+- [Rossz dalok](wrong-songs.md): az ellenőrzés, az Alaposabb hallgatás és a Csere most;
 - a [Doctor](doctor.md) minden feladata, például az állapotfelmérés, a sérült dalok keresése, a konvertálás MP3-ba, az slskd- és Navidrome-ellenőrzések és a duplikátumok összevonása;
 - az [alacsony bitrátájú](low-bitrate-report.md) dalok keresése és jobb példányokra cserélése;
 - a hangerő-vizsgálat ([Hangerő-normalizálás](playback-normalization.md));

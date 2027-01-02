@@ -139,7 +139,7 @@ describe('Maintenance sub-entries in the sidebar', () => {
   it('sub-entries show on the Maintenance page', async () => {
     const html = await render(SideNav, '/maintenance')
     const links = subLinks(html)
-    expect(links).toHaveLength(9)
+    expect(links).toHaveLength(10)
     expect(links.map((l) => l.id)).toEqual(SUB_IDS)
     expect(links[0].tag).toContain('/maintenance#queue')
   })
@@ -147,7 +147,7 @@ describe('Maintenance sub-entries in the sidebar', () => {
   it('stay folded elsewhere until the user unfolds them', async () => {
     expect(subLinks(await render(SideNav, '/'))).toHaveLength(0)
     state.open = true
-    expect(subLinks(await render(SideNav, '/'))).toHaveLength(9)
+    expect(subLinks(await render(SideNav, '/'))).toHaveLength(10)
   })
 
   it('active sub-entry follows the hash', async () => {
@@ -179,7 +179,7 @@ describe('Maintenance sub-entries in the sidebar', () => {
     state.wide = false
     expect(subLinks(await render(SideNav, '/maintenance'))).toHaveLength(0)
     state.narrowOpen = true
-    expect(subLinks(await render(SideNav, '/maintenance'))).toHaveLength(9)
+    expect(subLinks(await render(SideNav, '/maintenance'))).toHaveLength(10)
   })
 
   it('running section gets a dot', async () => {

@@ -83,6 +83,7 @@ from downtify.sources.slskd import (
 from downtify.sources.ytdlp import cookie_refresh, youtube_hold
 from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.tagging.album_artist import PLAYLIST_ALBUM
+from downtify.upgrade import wrong_songs
 
 
 def after_download(song: dict[str, Any], filename: str) -> None:
@@ -91,7 +92,23 @@ def after_download(song: dict[str, Any], filename: str) -> None:
     the download's own thread; never raises."""
 
     record_download_provider(song, filename)
+    note_wrong_song(song, filename)
     enrich_artist_after_download(song, filename)
+
+
+def note_wrong_song(song: dict[str, Any], filename: str) -> None:
+    """Check a new YouTube download for the wrong audio right away
+    (:func:`downtify.upgrade.wrong_songs.note_download`) - best effort."""
+
+    if not song.get('youtube_facts') or state.downloader is None:
+        return
+    try:
+        full = Path(state.downloader.download_dir) / filename
+        wrong_songs.note_download(song, filename, full)
+    except Exception:
+        logger.opt(exception=True).debug(
+            'Could not check {} for the wrong audio', filename
+        )
 
 
 def record_download_provider(song: dict[str, Any], filename: str) -> None:

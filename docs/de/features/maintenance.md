@@ -37,6 +37,7 @@ Jede Aufgabe, die deine ganze Bibliothek prüft oder ändert, läuft durch die W
 - das [Bibliotheks-Upgrade](library-upgrade.md), Scan und Lauf (Songtexte, Cover, Tags und so weiter);
 - [YouTube-Downloads verbessern](youtube-upgrade.md);
 - [Songs ohne slskd-Kopie erneut prüfen](youtube-upgrade.md#rechecking);
+- [Falsche Songs](wrong-songs.md): die Prüfung, Genauer hinhören und Jetzt ersetzen;
 - jede Aufgabe des [Doctor](doctor.md), etwa die Gesundheitsprüfung, die Suche nach defekten Songs, die Umwandlung in MP3, die Prüfungen von slskd und Navidrome und das Zusammenführen von Duplikaten;
 - die Suche nach [niedrigen Bitraten](low-bitrate-report.md) und das Ersetzen von Songs durch bessere Kopien;
 - der Lautheits-Scan ([Lautstärke-Normalisierung](playback-normalization.md));

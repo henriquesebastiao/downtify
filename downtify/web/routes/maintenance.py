@@ -58,6 +58,7 @@ from downtify.web.routes import doctor as doctor_routes
 from downtify.web.routes import library_tools as library_tools_routes
 from downtify.web.routes import navidrome_ratings as ratings_routes
 from downtify.web.routes import notifications as notifications_routes
+from downtify.web.routes import wrong_songs as wrong_songs_routes
 
 router = APIRouter(
     prefix='/api/maintenance', dependencies=[Depends(admin_user)]
@@ -93,7 +94,13 @@ _SECTIONS = {
 }
 
 #: The Maintenance page's sections that show a count in their header.
-SECTION_IDS = ('library-upgrade', 'youtube-upgrade', 'low-bitrate', 'doctor')
+SECTION_IDS = (
+    'library-upgrade',
+    'youtube-upgrade',
+    'wrong-songs',
+    'low-bitrate',
+    'doctor',
+)
 #: How long the section counts are kept: the page asks every few seconds.
 SECTION_COUNT_SECONDS = 5.0
 _section_counts: Optional[dict[str, dict[str, Optional[int]]]] = None
@@ -360,6 +367,9 @@ def section_counts(
         'youtube-upgrade': {'count': _safe_count(_youtube_upgrade_count)},
         'low-bitrate': {'count': _safe_count(_low_bitrate_count)},
         'doctor': {'count': _safe_count(_doctor_count)},
+        'wrong-songs': {
+            'count': _safe_count(wrong_songs_routes.suspects_count)
+        },
     }
     _section_counts, _section_counts_at = counts, now
     return counts

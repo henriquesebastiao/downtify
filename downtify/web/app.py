@@ -167,6 +167,7 @@ from downtify.upgrade.deemix_store import AudioReplacementStore
 from downtify.upgrade.hand_replaced import HandReplacedFiles
 from downtify.upgrade.runner import LibraryUpgradeRunner, UpgradeDeps
 from downtify.upgrade.store import LibraryUpgradeDB
+from downtify.upgrade.wrong_songs_store import WrongSongsStore
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 from downtify.web import routers
 from downtify.web.etag import JsonETagMiddleware
@@ -396,6 +397,7 @@ def _open_library_stores(
     # Incomplete albums; downtify/library/album_editions.py).
     app_state.state.album_editions = AlbumEditions(library_db)
     app_state.state.youtube_upgrade = YoutubeUpgradeStore(library_db)
+    app_state.state.wrong_songs = WrongSongsStore(library_db)
     app_state.state.usage_snapshots = UsageSnapshots(library_db)
     app_state.state.external_playlist_imports = ExternalPlaylistImports(
         library_db

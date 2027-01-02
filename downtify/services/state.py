@@ -121,6 +121,7 @@ from downtify.tagging.cover_thumbs import CoverThumbs
 from downtify.tagging.loudness import LoudnessAnalyzer
 from downtify.tagging.lyrics_cache import LyricsLookupCache
 from downtify.upgrade import runner as library_upgrade
+from downtify.upgrade.wrong_songs_store import WrongSongsStore
 from downtify.upgrade.youtube_store import YoutubeUpgradeStore
 
 
@@ -369,6 +370,9 @@ class AppState:
     # What became of each file that came from YouTube
     # (downtify/upgrade/youtube_store.py).
     youtube_upgrade: Optional[YoutubeUpgradeStore] = None
+    # What the Wrong songs checker found per YouTube download
+    # (downtify/upgrade/wrong_songs_store.py).
+    wrong_songs: Optional[WrongSongsStore] = None
     usage_snapshots: Optional[UsageSnapshots] = None
     external_playlist_imports: Optional[ExternalPlaylistImports] = None
     loudness_analyzer: Optional[LoudnessAnalyzer] = None

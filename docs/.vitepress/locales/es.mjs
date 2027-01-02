@@ -126,6 +126,7 @@ export default {
       'features/replace-audio.md': 'Reemplazar audio',
       'features/low-bitrate-report.md': 'Informe de bitrate bajo',
       'features/youtube-upgrade.md': 'Mejorar descargas de YouTube',
+      'features/wrong-songs.md': 'Canciones equivocadas',
       'features/external-playlists.md': 'Importar playlists existentes',
       'features/m3u-export.md': 'Exportación M3U',
       'features/playlist-cover-art.md': 'Portadas de playlists',

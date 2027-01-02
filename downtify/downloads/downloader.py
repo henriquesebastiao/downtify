@@ -1088,6 +1088,40 @@ def source_attempts(exc: BaseException) -> list[dict[str, str]]:
     return [dict(a) for a in attempts] if isinstance(attempts, list) else []
 
 
+def _youtube_facts(
+    song: dict[str, Any],
+    video_id: Optional[str],
+    match: Optional[dict[str, Any]],
+    provider: Optional[str],
+) -> Optional[dict[str, Any]]:
+    """What the Wrong songs checker needs about a YouTube download
+    (:func:`downtify.upgrade.wrong_songs.note_download`): the upload's
+    title and explicit flag (from the YouTube Music *match*; none for a
+    plain YouTube video) and the song's own length and flag, read before
+    the match is merged in. ``None`` for anything else."""
+
+    if not video_id or provider not in {'youtube-music', 'youtube'}:
+        return None
+    if 'explicit' in song and song.get('explicit') is not None:
+        reference_explicit = 1 if song.get('explicit') else 0
+    else:
+        reference_explicit = -1
+    try:
+        reference_seconds = float(song.get('duration') or 0)
+    except (TypeError, ValueError):
+        reference_seconds = 0.0
+    return {
+        'video_id': str(video_id),
+        'plain_youtube': int(match is None),
+        'video_title': str((match or {}).get('title') or ''),
+        'video_explicit': (
+            int(bool(match.get('isExplicit'))) if match is not None else -1
+        ),
+        'reference_seconds': reference_seconds,
+        'reference_explicit': reference_explicit,
+    }
+
+
 class Downloader:
     """Wraps ``yt-dlp`` plus ``mutagen`` tagging."""
 
@@ -2201,7 +2235,7 @@ class Downloader:
         with self._target_lock(song):
             return self._download_impl(song, progress_cb, subdir, cancel_check)
 
-    def _download_impl(
+    def _download_impl(  # noqa: PLR0914
         self,
         song: dict[str, Any],
         progress_cb: Optional[ProgressCallback],
@@ -2298,6 +2332,9 @@ class Downloader:
                 f'Could not find {source} for {song.get("name")!r}{hint}'
             )
 
+        # What the song itself is, before the match's flags join in: the
+        # Wrong songs checker compares the upload with it.
+        youtube_facts = _youtube_facts(song, video_id, match, provider)
         song = self._with_album_override(enrich_from_match(song, match))
 
         # Sparse rows learn their duration from the per-track embed
@@ -2327,7 +2364,11 @@ class Downloader:
             except _KeptExisting as kept:
                 return self._reuse_existing(song, kept.existing, progress_cb)
             return self._downloaded(
-                song, filename, provider, source_id=video_id
+                song,
+                filename,
+                provider,
+                source_id=video_id,
+                youtube_facts=youtube_facts,
             )
 
         # Re-check after enrichment while the target lock is still held,
@@ -2340,6 +2381,7 @@ class Downloader:
             self._fetch_and_tag(song, video_id, progress_cb, subdir, provider),
             provider,
             source_id=video_id,
+            youtube_facts=youtube_facts,
         )
 
     def _with_album_override(self, song: dict[str, Any]) -> dict[str, Any]:
@@ -2364,6 +2406,7 @@ class Downloader:
         provider: Optional[str] = None,
         source: Optional[Path] = None,
         source_id: Optional[str] = None,
+        youtube_facts: Optional[dict[str, Any]] = None,
     ) -> str:
         """Tell :attr:`on_downloaded` that *filename* is new (which
         *provider* fetched it, the *source* file it was copied from, if
@@ -2376,6 +2419,8 @@ class Downloader:
             song['download_source'] = str(source)
         if source_id:
             song['download_source_id'] = str(source_id)
+        if youtube_facts:
+            song['youtube_facts'] = youtube_facts
         self._record_source(song, filename, source_id)
         library_name_index.note_saved(self.download_dir, filename)
         hook = self.on_downloaded

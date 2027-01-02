@@ -224,6 +224,9 @@ const UpgradeSection = defineAsyncComponent(
 const YoutubeUpgradeSection = defineAsyncComponent(
   () => import('/src/components/maintenance/sections/YoutubeUpgradeSection.vue')
 )
+const WrongSongsSection = defineAsyncComponent(
+  () => import('/src/components/maintenance/sections/WrongSongsSection.vue')
+)
 const LowBitrateSection = defineAsyncComponent(
   () => import('/src/components/maintenance/sections/LowBitrateSection.vue')
 )
@@ -255,6 +258,12 @@ const sections = [
     component: YoutubeUpgradeSection,
     count: 'maintenance.sectionYoutubeCount',
     slskd: true,
+  },
+  {
+    id: 'wrong-songs',
+    title: 'wrongSongs.title',
+    component: WrongSongsSection,
+    count: 'maintenance.sectionWrongSongsCount',
   },
   {
     id: 'low-bitrate',
