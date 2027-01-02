@@ -147,6 +147,8 @@ def test_state_drains_from_pausing_to_paused():
     assert pause.status() == {
         'paused': True,
         'focus': False,
+        'holds': [],
+        'user_paused': True,
         'state': STATE_PAUSED,
         'active': 0,
         'memory': 'normal',

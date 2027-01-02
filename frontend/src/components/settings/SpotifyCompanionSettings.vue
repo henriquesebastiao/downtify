@@ -199,6 +199,17 @@
         :aria-label="t('companion.awayAlert')"
       />
     </SettingRow>
+    <SettingRow
+      :label="t('companion.pauseDownloads')"
+      :description="t('companion.pauseDownloadsHint')"
+    >
+      <UiSwitch
+        :model-value="!!form.pause_downloads"
+        :aria-label="t('companion.pauseDownloads')"
+        :disabled="!loaded || saving"
+        @update:model-value="setPauseDownloads"
+      />
+    </SettingRow>
     <SettingRow :label="''" stacked>
       <div class="flex items-center gap-3">
         <UiButton
@@ -311,6 +322,7 @@ const form = ref({
   slots: [],
   min_gap_seconds: 45,
   away_alert_hours: 6,
+  pause_downloads: false,
 })
 const loaded = ref(false)
 const saving = ref(false)
@@ -421,6 +433,11 @@ async function save(patch = null) {
 function setEnabled(value) {
   form.value.enabled = value
   save({ enabled: value })
+}
+
+function setPauseDownloads(value) {
+  form.value.pause_downloads = value
+  save({ pause_downloads: value })
 }
 
 async function useAccount() {
