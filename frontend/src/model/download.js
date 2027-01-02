@@ -171,6 +171,12 @@ class DownloadItem {
   }
 }
 
+/** A server job status that means "not started yet": queued, or
+ * parked while YouTube downloads wait for the cookies. */
+export function isWaitingStatus(status) {
+  return status === 'queued' || status === 'waiting_youtube'
+}
+
 function sameOrigin(a, b) {
   return JSON.stringify(a || null) === JSON.stringify(b || null)
 }
@@ -317,7 +323,7 @@ API.onMessage((data) => {
       item.setDownloaded()
     } else if (data.status === 'error') {
       item.setError()
-    } else if (data.status === 'queued') {
+    } else if (isWaitingStatus(data.status)) {
       item.setStatus(STATUS.QUEUED)
     } else {
       item.setDownloading()

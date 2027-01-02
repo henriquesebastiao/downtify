@@ -251,6 +251,75 @@ def test_album_from_id_follows_pagination():
     assert all(s['album_track_total'] == 2 for s in songs)
 
 
+def _tracklist_row(track_id, title, artist='Album Artist'):
+    """A row of ``GET /album/{id}/tracks``: as the rows an album answer
+    embeds, with its place on the album and without the album."""
+
+    row = _album_track_row(track_id, title, artist)
+    del row['album']
+    return {**row, 'disk_number': 1, 'track_position': track_id}
+
+
+def _long_album():
+    """An album answer as Deezer sends it for 38 tracks - the first 25
+    and no ``next`` to follow - and the rest of its tracklist."""
+
+    album = {
+        'id': 999,
+        'title': 'The Album',
+        'release_date': '2023-01-15',
+        'nb_tracks': 38,
+        'cover_xl': 'https://example.com/album-xl.jpg',
+        'tracks': {
+            'data': [_album_track_row(n, f'Track {n}') for n in range(1, 26)]
+        },
+    }
+    rest = {
+        'data': [_tracklist_row(n, f'Track {n}') for n in range(26, 39)],
+        'total': 38,
+    }
+    return album, rest
+
+
+def test_album_from_id_reads_the_tracks_the_album_answer_leaves_out():
+    album, rest = _long_album()
+    with patch(
+        'downtify.metadata.deezer.httpx.get',
+        side_effect=_sequenced_responses(album, rest),
+    ) as get:
+        songs = album_from_id('999')
+    assert [s['name'] for s in songs] == [f'Track {n}' for n in range(1, 39)]
+    assert [s['track_number'] for s in songs] == list(range(1, 39))
+    assert all(s['album_track_total'] == 38 for s in songs)
+    asked = get.call_args_list[1]
+    assert asked.args[0] == 'https://api.deezer.com/album/999/tracks'
+    assert asked.kwargs['params']['index'] == 25
+
+
+def test_album_tracks_read_from_the_tracklist_are_the_albums():
+    album, rest = _long_album()
+    with patch(
+        'downtify.metadata.deezer.httpx.get',
+        side_effect=_sequenced_responses(album, rest),
+    ):
+        last = album_from_id('999')[-1]
+    assert last['name'] == 'Track 38'
+    assert last['album_name'] == 'The Album'
+    assert last['cover_url'] == 'https://example.com/album-xl.jpg'
+    assert last['year'] == '2023'
+
+
+def test_album_from_id_asks_once_when_the_answer_holds_every_track():
+    album, _rest = _long_album()
+    album['nb_tracks'] = 25
+    with patch(
+        'downtify.metadata.deezer.httpx.get',
+        return_value=_mock_response(album),
+    ) as get:
+        assert len(album_from_id('999')) == 25
+    assert get.call_count == 1
+
+
 def test_album_from_id_skips_rows_without_artist():
     payload = {
         'title': 'The Album',
@@ -324,6 +393,31 @@ def test_playlist_info_and_tracks_follows_pagination():
         name, songs = playlist_info_and_tracks('555')
     assert name == 'Long Playlist'
     assert [s['name'] for s in songs] == ['Track 1', 'Track 2']
+
+
+def test_playlist_reads_the_tracks_the_playlist_answer_leaves_out():
+    # A playlist answer embeds its first 400 tracks, and no ``next``.
+    first = {
+        'id': 555,
+        'title': 'Very Long Playlist',
+        'nb_tracks': 3,
+        'tracks': {
+            'data': [
+                _playlist_track_row(1, 'Track 1'),
+                _playlist_track_row(2, 'Track 2'),
+            ]
+        },
+    }
+    rest = {'data': [_playlist_track_row(3, 'Track 3')], 'total': 3}
+    with patch(
+        'downtify.metadata.deezer.httpx.get',
+        side_effect=_sequenced_responses(first, rest),
+    ) as get:
+        _name, songs = playlist_info_and_tracks('555')
+    assert [s['name'] for s in songs] == ['Track 1', 'Track 2', 'Track 3']
+    asked = get.call_args_list[1]
+    assert asked.args[0] == 'https://api.deezer.com/playlist/555/tracks'
+    assert asked.kwargs['params']['index'] == 2
 
 
 def test_playlist_cover_url_from_id_uses_picture_fields():

@@ -65,6 +65,13 @@ VIDEO_EXTENSIONS = ('.mp4', '.mkv', '.webm')
 QUALITIES = ('720', '1080', '1440', '2160', 'best')
 DEFAULT_QUALITY = '1080'
 QUALITY_BEST = 'best'
+#: How a video another song has saved reaches the next song that has it
+#: too (``music_video_shared``): the same file under its name (a hard
+#: link), or a download of its own.
+SHARED_LINK = 'link'
+SHARED_DOWNLOAD = 'download'
+SHARED_CHOICES = (SHARED_LINK, SHARED_DOWNLOAD)
+DEFAULT_SHARED = SHARED_LINK
 #: YouTube has H.264, which every browser and media server plays, up to
 #: this height; a taller picture is VP9 or AV1.
 _H264_HEIGHT = 1080
@@ -72,11 +79,23 @@ _H264_HEIGHT = 1080
 OFFICIAL_TYPE = 'MUSIC_VIDEO_TYPE_OMV'
 
 #: Words that make a video something other than the song's own video -
-#: unless the song's title says it too.
+#: unless the song's title says it too. "Live" is not one: the song
+#: filmed on stage is its video, after a music video (:data:`KIND_LIVE`).
 _OTHER_VERSION_RE = re.compile(
-    r'\b(live|lyrics?|letra|cover|karaoke|reaction|remix|instrumental|'
+    r'\b(lyrics?|letra|cover|karaoke|reaction|remix|instrumental|'
     r'slowed|sped[ -]?up|nightcore|8d|audio|visuali[sz]er|tutorial|'
     r'teaser|trailer|shorts?|acoustic|performance|session)\b',
+    re.IGNORECASE,
+)
+#: Words of a video about the song rather than of it: someone playing
+#: along ("Drum Playthrough", "Guitar Cam"), a look behind the scenes, a
+#: talk, a lesson, a part of it. Matched against a title, and against a
+#: word :func:`_words` took out of one (spaces and dashes dropped).
+_ABOUT_SONG_RE = re.compile(
+    r'\b(?:play[ -]?throughs?|(?:drum|guitar|bass|vocal)s?[ -]?cams?|'
+    r'making[ -]?of|behind[ -]?the[ -]?scenes|rehearsals?|interviews?|'
+    r'studio[ -]?(?:diary|diaries|reports?|updates?|vlogs?)|lessons?|'
+    r'isolated|snippets?|story[ -]?videos?)\b',
     re.IGNORECASE,
 )
 #: Kinds of version a title can name, each a recording of its own: a
@@ -149,11 +168,16 @@ _DECORATION_RE = re.compile(
     re.IGNORECASE,
 )
 #: What a video shows, as far as its title says (:func:`title_kind`):
-#: the song filmed, its words on screen, or a picture to its audio
-#: ("Official Audio", a visualizer).
+#: the song filmed, filmed on stage, its words on screen, a picture to
+#: its audio ("Official Audio", a visualizer), or something about the
+#: song rather than the song (a playthrough, a making-of).
 KIND_VIDEO = 'video'
+KIND_LIVE = 'live'
 KIND_LYRIC = 'lyric'
 KIND_AUDIO = 'audio'
+KIND_OTHER = 'other'
+#: What a song's video can be: the rest never is one.
+_SONG_KINDS = (KIND_VIDEO, KIND_LIVE, KIND_LYRIC)
 _LYRIC_WORDS = frozenset({'lyric', 'lyrics', 'letra'})
 _AUDIO_WORDS = frozenset({'audio', 'visualizer', 'visualiser'})
 #: Where a video's own title is read: YouTube's oEmbed answer, which
@@ -239,11 +263,27 @@ def clean_quality(value: Any) -> str:
     return text if text in QUALITIES else DEFAULT_QUALITY
 
 
-def clean_kind(value: Any) -> str:
-    """*value* as a kind a saved video can have: a lyric video, else a
-    music video."""
+def clean_shared(value: Any) -> str:
+    """*value* as how a video another song has saved is given to the next
+    song (``music_video_shared``): ``link`` or ``download``, else the
+    default."""
 
-    return KIND_LYRIC if value == KIND_LYRIC else KIND_VIDEO
+    text = value.strip().lower() if isinstance(value, str) else ''
+    return text if text in SHARED_CHOICES else DEFAULT_SHARED
+
+
+def links_shared(settings: dict[str, Any]) -> bool:
+    """Whether a video another song has saved is linked rather than
+    downloaded again (``music_video_shared``)."""
+
+    return clean_shared(settings.get('music_video_shared')) == SHARED_LINK
+
+
+def clean_kind(value: Any) -> str:
+    """*value* as a kind a song's video can have: a live or a lyric
+    video, else a music video."""
+
+    return value if value in _SONG_KINDS else KIND_VIDEO
 
 
 def lyric_videos_on(settings: dict[str, Any]) -> bool:
@@ -353,17 +393,77 @@ def _seconds(row: dict[str, Any]) -> Optional[float]:
     return float(total) or None
 
 
+def _words(text: str) -> set[str]:
+    """The other-version and about-the-song words in *text*, casefolded,
+    spaces and dashes dropped: "Play-Through" is "playthrough"."""
+
+    return {
+        re.sub(r'[\s-]+', '', word.casefold())
+        for pattern in (_OTHER_VERSION_RE, _ABOUT_SONG_RE)
+        for word in pattern.findall(text)
+    }
+
+
 def _extra_words(video_title: str, song_title: str) -> set[str]:
-    """The other-version words *video_title* has and the song's own
-    title doesn't."""
+    """The other-version and about-the-song words *video_title* has and
+    the song's own title doesn't."""
 
-    wanted = {w.lower() for w in _OTHER_VERSION_RE.findall(song_title)}
-    found = {w.lower() for w in _OTHER_VERSION_RE.findall(video_title)}
-    return found - wanted
+    return _words(video_title) - _words(song_title)
 
 
-def _other_version(video_title: str, song_title: str) -> bool:
-    return bool(_extra_words(video_title, song_title))
+def _about_song(words: set[str]) -> bool:
+    """Whether one of *words* (:func:`_words`) makes a video about the
+    song rather than of it."""
+
+    return any(_ABOUT_SONG_RE.fullmatch(word) for word in words)
+
+
+#: A title's name part ends where a bracket or " - " starts: "Night Drive
+#: (Live)" is named "Night Drive", "Live Forever" is named so.
+_NAME_END_RE = re.compile(r'\s*(?:[\(\[]|\s[-–]\s)')
+#: A title's mention of the stage: a bracket with "live" in it ("(Live
+#: at Wembley)"), else everything from its last "live" on ("LIVE
+#: (Offenbach)", "live in Stuttgart - World Tour").
+_LIVE_BRACKET_RE = re.compile(
+    r'\s*[\(\[][^\(\)\[\]]*\blive\b[^\(\)\[\]]*[\)\]]', re.IGNORECASE
+)
+_LIVE_TAIL_RE = re.compile(
+    r'\s+(?:[-–]\s*)?\blive\b(?!.*\blive\b).*$', re.IGNORECASE
+)
+
+
+def _live_count(title: Any, names: Iterable[Any] = ()) -> int:
+    return _version_marks(_without_names(title, names))['live']
+
+
+def is_live_song(title: Any, names: Iterable[Any] = ()) -> bool:
+    """Whether the song titled *title* is a live recording: "Night Drive
+    (Live)", but not "Live Forever"."""
+
+    name = _NAME_END_RE.split(str(title or ''), maxsplit=1)[0]
+    return _live_count(title, names) > _live_count(name, names)
+
+
+def _live_take(
+    video_title: Any, song_title: Any, names: Iterable[Any] = ()
+) -> bool:
+    """Whether *video_title* says the video was filmed on stage, more
+    often than the song's own name does: "(Live at Wembley)" for "Night
+    Drive" or for "Night Drive (Live)", not "Live Forever" for itself."""
+
+    name = _NAME_END_RE.split(str(song_title or ''), maxsplit=1)[0]
+    return _live_count(video_title, names) > _live_count(name, names)
+
+
+def _without_live(video_title: str, song_title: str) -> str:
+    """*video_title* without its mention of the stage, to be compared
+    with the song titled *song_title*, which wasn't recorded on one: the
+    word "live" its own name has stays."""
+
+    text = _LIVE_BRACKET_RE.sub('', video_title).strip()
+    if _live_take(text, song_title):
+        text = _LIVE_TAIL_RE.sub('', text).strip()
+    return text or video_title
 
 
 def _without_names(title: Any, names: Iterable[Any]) -> str:
@@ -428,6 +528,50 @@ def other_version(
     )
 
 
+def another_take(
+    video_title: Any, song_title: Any, *, names: Iterable[Any] = ()
+) -> bool:
+    """Whether the video titled *video_title* can't be the song's video
+    for being another version (:func:`other_version`). The song filmed
+    on stage is not one: a studio recording may have a live video, after
+    a music video. A live recording still has only a live one."""
+
+    names = list(names)
+    if is_live_song(song_title, names) or not _live_take(
+        video_title, song_title, names
+    ):
+        return other_version(video_title, song_title, names=names)
+    video = _without_names(video_title, names)
+    song = _without_names(song_title, names)
+    video_marks = _version_marks(video)
+    song_marks = _version_marks(song)
+    del video_marks['live'], song_marks['live']
+    return video_marks != song_marks or (
+        _named_versions(video) != _named_versions(song)
+    )
+
+
+def listed_as_another_take(
+    listed_title: Any,
+    song_title: Any,
+    youtube_title: Any = '',
+    *,
+    names: Iterable[Any] = (),
+) -> bool:
+    """Whether the video YouTube Music lists as *listed_title* is another
+    version than the song (:func:`another_take`), with the title its
+    uploader gave it on YouTube (*youtube_title*) as the last word: a
+    version only the listing names - an album's edition copied onto the
+    video, "(Gold Edition)" - makes none. Without that title (``''``)
+    the listing decides."""
+
+    names = list(names)
+    if not another_take(listed_title, song_title, names=names):
+        return False
+    youtube = str(youtube_title or '').strip()
+    return not youtube or another_take(youtube, song_title, names=names)
+
+
 def length_fits(
     song_seconds: Any, video_seconds: Any, *, official: bool
 ) -> bool:
@@ -453,10 +597,18 @@ def _clock(seconds: float) -> str:
     return f'{total // 60}:{total % 60:02d}'
 
 
-def find_mismatch(find: dict[str, Any], song: dict[str, Any]) -> str:
+#: :func:`find_mismatch`'s answer for another version of the song.
+ANOTHER_VERSION = 'The video is another version of the song'
+
+
+def find_mismatch(
+    find: dict[str, Any], song: dict[str, Any], youtube_title: str = ''
+) -> str:
     """Why the video *find* (a :meth:`MusicVideos.find` row) is not the
-    song's after all by the rules in force, ``''`` when it is: it is
-    another version (:func:`other_version`), or too far from the song's
+    song's after all by the rules in force, ``''`` when it is: its title
+    says it is about the song or only its audio (:func:`title_kind`), it
+    is another version (:func:`listed_as_another_take`, with the video's
+    own *youtube_title* when it was read), or too far from the song's
     length (:func:`length_fits`). Offline: a list made under older rules
     is checked again before anything is downloaded. *song* is the song
     as its file's tags say (``name``, ``duration``)."""
@@ -471,8 +623,13 @@ def find_mismatch(find: dict[str, Any], song: dict[str, Any]) -> str:
         song.get('artist'),
         *(song.get('artists') or ()),
     ]
-    if other_version(video_title, title, names=names):
-        return 'The video is another version of the song'
+    kind = title_kind(video_title, title, names=names)
+    if kind == KIND_OTHER:
+        return 'The video is about the song, not its music video'
+    if kind == KIND_AUDIO:
+        return 'The video is only the song with a picture'
+    if listed_as_another_take(video_title, title, youtube_title, names=names):
+        return ANOTHER_VERSION
     seconds = int(find.get('seconds') or 0)
     try:
         duration = float(song.get('duration') or 0)
@@ -488,19 +645,29 @@ def find_mismatch(find: dict[str, Any], song: dict[str, Any]) -> str:
     return ''
 
 
-def title_kind(video_title: Any, song_title: Any) -> str:
-    """What *video_title* says the video shows: the song's words
-    (:data:`KIND_LYRIC`), a picture to its audio (:data:`KIND_AUDIO`:
-    "Official Audio", a visualizer), or nothing either way
+def title_kind(
+    video_title: Any, song_title: Any, *, names: Iterable[Any] = ()
+) -> str:
+    """What *video_title* says the video shows: something about the song
+    rather than the song (:data:`KIND_OTHER`: a playthrough, a making-of,
+    an interview), the song's words (:data:`KIND_LYRIC`), a picture to
+    its audio (:data:`KIND_AUDIO`: "Official Audio", a visualizer), the
+    song filmed on stage (:data:`KIND_LIVE`), or nothing either way
     (:data:`KIND_VIDEO`). A word the song's own title has says nothing
-    about the video, and which take it is (live, a cover) is not read
-    here."""
+    about the video, nor do the artist *names*; another take (a remix, a
+    cover) is not read here."""
 
-    extra = _extra_words(str(video_title or ''), str(song_title or ''))
+    video_title = str(video_title or '')
+    song_title = str(song_title or '')
+    extra = _extra_words(video_title, song_title)
+    if _about_song(extra):
+        return KIND_OTHER
     if extra & _LYRIC_WORDS:
         return KIND_LYRIC
     if extra & _AUDIO_WORDS:
         return KIND_AUDIO
+    if _live_take(video_title, song_title, names):
+        return KIND_LIVE
     return KIND_VIDEO
 
 
@@ -513,30 +680,42 @@ def rank_videos(
     titles_match: Callable[[Any, Any], bool],
     artists_overlap: Callable[[list[str], dict[str, Any]], bool],
     lyric_videos: bool = False,
+    youtube_title: Optional[Callable[[str], str]] = None,
 ) -> list[dict[str, Any]]:
     """The search rows that can be the song's music video, the likeliest
-    first: an official one before a fan's, then the one nearest the
-    song's length. With *lyric_videos* a row titled as a lyric video can
-    be it too, after every row that isn't one.
+    first: a music video before the song filmed on stage, which a studio
+    recording may have too; then an official one before a fan's, then
+    the one nearest the song's length. With *lyric_videos* a row titled
+    as a lyric video can be it too, after every row that isn't one.
 
     *titles_match* / *artists_overlap* are the same comparisons the audio
     match uses (:mod:`downtify.sources.providers`), passed in to keep this pure.
+    So is *youtube_title*, which reads a video's title on YouTube: a row
+    listed as another version is kept when its uploader's title names
+    none (:func:`listed_as_another_take`). Without it the listing decides.
     """
 
-    ranked: list[tuple[tuple[int, int, float], dict[str, Any]]] = []
+    live_song = is_live_song(title, artists)
+    ranked: list[tuple[tuple[int, int, int, float], dict[str, Any]]] = []
     for row in rows:
         if not isinstance(row, dict) or not row.get('videoId'):
             continue
         raw_title = str(row.get('title') or '')
+        names = [*artists, *_row_artists(row)]
         extra = _extra_words(raw_title, title)
         lyric = bool(extra) and extra <= _LYRIC_WORDS
         if extra and not (lyric and lyric_videos):
             continue
-        if other_version(
-            raw_title, title, names=[*artists, *_row_artists(row)]
-        ):
+        listed_other = another_take(raw_title, title, names=names)
+        if listed_other and youtube_title is None:
             continue
-        if not titles_match(title, clean_video_title(raw_title)):
+        # A studio recording's live video: named after the song, then
+        # where it was filmed.
+        live = not live_song and _live_take(raw_title, title, names)
+        shown = clean_video_title(raw_title)
+        if not titles_match(
+            title, _without_live(shown, title) if live else shown
+        ):
             continue
         if not artists_overlap(artists, row):
             continue
@@ -547,8 +726,16 @@ def rank_videos(
         )
         if not length_fits(duration, length, official=official):
             continue
+        # Asked last, of the rows that fit otherwise.
+        if listed_other and listed_as_another_take(
+            raw_title,
+            title,
+            youtube_title(str(row['videoId'])) if youtube_title else '',
+            names=names,
+        ):
+            continue
         ranked.append((
-            (1 if lyric else 0, 0 if official else 1, gap),
+            (1 if lyric else 0, 1 if live else 0, 0 if official else 1, gap),
             row,
         ))
     # Stable: of two equally good rows the search's own order decides.
@@ -612,21 +799,51 @@ def youtube_title(video_id: str) -> str:
     return str(answer.get('title') or '').strip()
 
 
-def video_kind(video_id: str, song_title: Any, listed_title: Any = '') -> str:
-    """What the video *video_id* shows, by the title YouTube Music lists
-    it under (*listed_title*) and the one it has on YouTube (network):
-    :data:`KIND_LYRIC`, :data:`KIND_AUDIO` or :data:`KIND_VIDEO`.
-    ``KIND_VIDEO`` whenever neither title says: a video is only left out
-    on evidence."""
+#: Of two titles that say different things, the first kind here wins.
+_KIND_WEIGHT = (KIND_OTHER, KIND_LYRIC, KIND_AUDIO, KIND_LIVE)
 
-    kinds = {
-        title_kind(listed_title, song_title),
-        title_kind(youtube_title(video_id), song_title),
-    }
-    for kind in (KIND_LYRIC, KIND_AUDIO):
-        if kind in kinds:
-            return kind
-    return KIND_VIDEO
+
+def strongest_kind(kinds: Iterable[str]) -> str:
+    """The kind of :data:`_KIND_WEIGHT` the first of *kinds* says, else
+    :data:`KIND_VIDEO`."""
+
+    found = set(kinds)
+    return next((kind for kind in _KIND_WEIGHT if kind in found), KIND_VIDEO)
+
+
+def video_kind(
+    video_id: str,
+    song_title: Any,
+    listed_title: Any = '',
+    *,
+    names: Iterable[Any] = (),
+    read: Optional[Callable[[str], str]] = None,
+) -> str:
+    """What the video *video_id* shows (:func:`title_kind`), by the title
+    YouTube Music lists it under (*listed_title*) and the one it has on
+    YouTube (network; through *read* when given, which may know it
+    already). ``KIND_VIDEO`` whenever neither title says: a video is
+    only left out or named live on evidence."""
+
+    names = list(names)
+    own = (read or youtube_title)(video_id)
+    return strongest_kind((
+        title_kind(listed_title, song_title, names=names),
+        title_kind(own, song_title, names=names),
+    ))
+
+
+def title_reader() -> Callable[[str], str]:
+    """:func:`youtube_title` that asks about each video once."""
+
+    titles: dict[str, str] = {}
+
+    def read(video_id: str) -> str:
+        if video_id not in titles:
+            titles[video_id] = youtube_title(video_id)
+        return titles[video_id]
+
+    return read
 
 
 def preview_frames(video_id: str) -> list[bytes]:
@@ -718,11 +935,12 @@ def find_video(
     """Look *song*'s music video up on YouTube Music (network): the
     likeliest search hit that is a video - not a still image
     (:func:`is_still_image`), and by its own YouTube title not an
-    "official audio" upload or a lyric video (:func:`video_kind`). With
-    *lyric_videos* a lyric video is taken when the hits looked at hold
-    no music video. The row has ``kind``: which of the two it is. With
-    *strict* a search that failed raises, rather than counting as "no
-    video"."""
+    "official audio" upload, a playthrough or the like, or a lyric video
+    (:func:`video_kind`). The song filmed on stage is taken when the
+    hits looked at hold no music video (for a live recording, first);
+    with *lyric_videos* a lyric video after that. The row has ``kind``:
+    which of them it is. With *strict* a search that failed raises,
+    rather than counting as "no video"."""
 
     title = str(song.get('name') or song.get('title') or '').strip()
     if not title:
@@ -735,6 +953,7 @@ def find_video(
     except (TypeError, ValueError):
         duration = None
     rows = providers.search_music_videos(search_query(song), strict=strict)
+    read = title_reader()
     ranked = rank_videos(
         rows,
         title=title,
@@ -743,9 +962,16 @@ def find_video(
         titles_match=providers.titles_match,
         artists_overlap=providers.artists_overlap,
         lyric_videos=lyric_videos,
+        youtube_title=read,
     )
+    # Which kind the song wants most, which will do while it has none.
+    wanted = (
+        (KIND_LIVE, KIND_VIDEO)
+        if is_live_song(title, artists)
+        else (KIND_VIDEO, KIND_LIVE)
+    ) + ((KIND_LYRIC,) if lyric_videos else ())
     looked_at: set[str] = set()
-    lyric_video: Optional[dict[str, Any]] = None
+    best: dict[str, dict[str, Any]] = {}
     for row in ranked:
         video_id = str(row['videoId'])
         if video_id in looked_at:
@@ -753,15 +979,19 @@ def find_video(
         if len(looked_at) >= STILL_TRIES:
             break
         looked_at.add(video_id)
-        kind = video_kind(video_id, title, row.get('title'))
-        if kind == KIND_AUDIO or (
-            kind == KIND_LYRIC and (not lyric_videos or lyric_video)
-        ):
+        kind = video_kind(
+            video_id,
+            title,
+            row.get('title'),
+            names=[*artists, *_row_artists(row)],
+            read=read,
+        )
+        if kind not in wanted or kind in best:
             logger.info(
-                'Music video: {} for "{}" is {}, not a music video',
+                'Music video: {} for "{}" is {}, not taken',
                 video_id,
                 title,
-                'a lyric video' if kind == KIND_LYRIC else 'only its audio',
+                _KIND_NOTES.get(kind, kind),
             )
             continue
         if is_still_image(video_id):
@@ -771,11 +1001,20 @@ def find_video(
                 title,
             )
             continue
-        found = {**row, 'kind': kind}
-        if kind == KIND_VIDEO:
-            return found
-        lyric_video = found
-    return lyric_video
+        best[kind] = {**row, 'kind': kind}
+        if kind == wanted[0]:
+            break
+    return next((best[kind] for kind in wanted if kind in best), None)
+
+
+#: How the log names a video that isn't taken.
+_KIND_NOTES = {
+    KIND_VIDEO: 'a music video after another',
+    KIND_LIVE: 'a live video after another',
+    KIND_LYRIC: 'a lyric video',
+    KIND_AUDIO: 'only its audio',
+    KIND_OTHER: 'about the song (a playthrough or the like)',
+}
 
 
 def found_video(row: Any, song: dict[str, Any]) -> Optional[dict[str, Any]]:
@@ -1162,6 +1401,22 @@ def detect_crop(path: Path) -> Optional[tuple[int, int, int, int, int, int]]:
     return picture_crop(typical_crop(boxes), width, height)
 
 
+#: Columns ``music_videos`` gained after its first version. What its
+#: YouTube title says the video is (:func:`title_kind`, ``''`` when it
+#: wasn't checked), that title, and whether an admin keeps it as it is.
+_SAVED_COLUMNS = (
+    ('crop', "TEXT NOT NULL DEFAULT ''"),
+    ('kind', "TEXT NOT NULL DEFAULT ''"),
+    ('video_title', "TEXT NOT NULL DEFAULT ''"),
+    ('kept', 'INTEGER NOT NULL DEFAULT 0'),
+)
+#: Saved videos a check found are not the song's: listed for a look.
+FLAGGED_KINDS = (KIND_OTHER, KIND_AUDIO)
+_FLAGGED_SQL = (
+    f'kind IN ({", ".join(repr(kind) for kind in FLAGGED_KINDS)}) AND kept = 0'
+)
+
+
 class MusicVideos:
     """``music_videos`` rows: which video belongs to which song."""
 
@@ -1185,11 +1440,12 @@ class MusicVideos:
                         'PRAGMA table_info(music_videos)'
                     ).fetchall()
                 }
-                if 'crop' not in columns:
-                    conn.execute(
-                        'ALTER TABLE music_videos ADD COLUMN crop TEXT '
-                        "NOT NULL DEFAULT ''"
-                    )
+                for column, definition in _SAVED_COLUMNS:
+                    if column not in columns:
+                        conn.execute(
+                            f'ALTER TABLE music_videos ADD COLUMN {column} '
+                            f'{definition}'
+                        )
                 # Videos a library upgrade looked up for songs without
                 # one, waiting to be picked (see :meth:`remember_find`).
                 conn.execute("""
@@ -1343,13 +1599,17 @@ class MusicVideos:
         return str(row['video_id'] or '') if row else None
 
     def set(self, file: str, video: str, video_id: str = '') -> None:
+        """Note *video* as the song *file*'s video; what a check said of
+        the one before goes with it."""
+
         with self._lock, self.db.connect() as conn:
             conn.execute(
                 """INSERT INTO music_videos (file, video, video_id, added_at)
                    VALUES (?, ?, ?, ?)
                    ON CONFLICT(file) DO UPDATE SET video = excluded.video,
                    video_id = excluded.video_id,
-                   added_at = excluded.added_at""",
+                   added_at = excluded.added_at,
+                   kind = '', video_title = '', kept = 0""",
                 (self._key(file), self._key(video), video_id, _now()),
             )
             # The song has its video: nothing is left to pick for it.
@@ -1393,12 +1653,13 @@ class MusicVideos:
         return video
 
     def all(self) -> list[dict[str, str]]:
-        """Every saved video: ``{file, video, video_id, added_at, crop}``,
-        the most recently added first."""
+        """Every saved video: ``{file, video, video_id, added_at, crop,
+        kind}``, the most recently added first. ``kind`` is what a check
+        found it is (:func:`title_kind`), ``''`` before one."""
 
         with self.db.connect() as conn:
             rows = conn.execute(
-                'SELECT file, video, video_id, added_at, crop '
+                'SELECT file, video, video_id, added_at, crop, kind '
                 'FROM music_videos ORDER BY added_at DESC'
             ).fetchall()
         return [
@@ -1408,9 +1669,65 @@ class MusicVideos:
                 'video_id': str(row['video_id'] or ''),
                 'added_at': str(row['added_at'] or ''),
                 'crop': str(row['crop'] or ''),
+                'kind': str(row['kind'] or ''),
             }
             for row in rows
         ]
+
+    # ── What a check of the saved ones found ────────────────────────
+    def review(self, file: str, kind: str, video_title: str) -> None:
+        """Note what the song *file*'s video is, by its YouTube title
+        *video_title* (:func:`title_kind`)."""
+
+        with self._lock, self.db.connect() as conn:
+            conn.execute(
+                'UPDATE music_videos SET kind = ?, video_title = ? '
+                'WHERE file = ?',
+                (str(kind or ''), str(video_title or ''), self._key(file)),
+            )
+
+    def flagged(self) -> list[dict[str, str]]:
+        """The saved videos a check found are not their song's
+        (:data:`FLAGGED_KINDS`) and nobody kept: ``{file, video,
+        video_id, video_title, kind}``, by song path."""
+
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                'SELECT file, video, video_id, video_title, kind '
+                f'FROM music_videos WHERE {_FLAGGED_SQL} '
+                'ORDER BY file'
+            ).fetchall()
+        return [
+            {
+                'file': str(row['file']),
+                'video': str(row['video']),
+                'video_id': str(row['video_id'] or ''),
+                'video_title': str(row['video_title'] or ''),
+                'kind': str(row['kind'] or ''),
+            }
+            for row in rows
+        ]
+
+    def count_flagged(self) -> int:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                f'SELECT COUNT(*) AS n FROM music_videos WHERE {_FLAGGED_SQL}'
+            ).fetchone()
+        return int(row['n'])
+
+    def keep(self, files: Iterable[str]) -> int:
+        """Keep the flagged videos of *files* as they are: off the list
+        until another video takes their place. How many were kept."""
+
+        kept = 0
+        with self._lock, self.db.connect() as conn:
+            for file in files:
+                kept += conn.execute(
+                    'UPDATE music_videos SET kept = 1 '
+                    f'WHERE file = ? AND {_FLAGGED_SQL}',
+                    (self._key(file),),
+                ).rowcount
+        return kept
 
     def count(self) -> int:
         with self.db.connect() as conn:
@@ -1512,6 +1829,39 @@ def saved_copy(
         if path is not None:
             return row['file'], path, row['crop']
     return None
+
+
+def disk_usage(
+    store: MusicVideos,
+    resolve_video: Callable[[str], Optional[Path]],
+    *,
+    files: Optional[Collection[str]] = None,
+) -> dict[str, int]:
+    """The saved music videos on disk: ``files`` (each file once, however
+    many songs share it), ``songs`` (the songs whose video is there) and
+    ``bytes`` (what they take, each file once). *files* keeps only those
+    songs: the ones a user may see. A video whose file is gone counts for
+    nothing."""
+
+    wanted = None if files is None else {MusicVideos._key(f) for f in files}
+    seen: set[tuple[int, int]] = set()
+    songs = size = 0
+    for row in store.all():
+        if wanted is not None and row['file'] not in wanted:
+            continue
+        path = resolve_video(row['video'])
+        try:
+            stat = path.stat() if path is not None else None
+        except OSError:
+            stat = None
+        if stat is None:
+            continue
+        songs += 1
+        same_file = (stat.st_dev, stat.st_ino)
+        if same_file not in seen:
+            seen.add(same_file)
+            size += stat.st_size
+    return {'files': len(seen), 'songs': songs, 'bytes': size}
 
 
 def _link_copy(source: Path, target: Path) -> Path:
@@ -1618,7 +1968,8 @@ def _save_for_track(
     has one: a row of its own, or a file under the video's name beside
     it, which is adopted. *video_id_for* is only asked when a download
     is needed (it may search). A video another song has already is
-    linked (:func:`saved_copy`), not downloaded again."""
+    linked (:func:`saved_copy`), not downloaded again - unless
+    ``music_video_shared`` gives each song a download of its own."""
 
     if store.get(stored):
         return None
@@ -1632,7 +1983,11 @@ def _save_for_track(
     if not video_id:
         logger.info('No music video found for {}', stored)
         return None
-    copy = saved_copy(store, video_id, resolve_video, other_than=stored)
+    copy = (
+        saved_copy(store, video_id, resolve_video, other_than=stored)
+        if links_shared(settings)
+        else None
+    )
     if copy is not None:
         _other, source, crop = copy
         linked = _link_copy(source, full.parent / f'{name}{source.suffix}')
@@ -1671,7 +2026,8 @@ def fetch_chosen(
     It downloads into a working copy first, so a failed download leaves
     the previous video as it was; *resolve_video* finds that one (by its
     library path) to delete it once the new one is in. A video another
-    song has saved is linked instead (:func:`saved_copy`)."""
+    song has saved is linked instead (:func:`saved_copy`), as long as
+    ``music_video_shared`` says so."""
 
     video_id = valid_video_id(video_id)
     if not video_id:
@@ -1688,7 +2044,11 @@ def fetch_chosen(
         leftover.unlink(missing_ok=True)
         leftover = saved_video(full.parent, working)
     crop = ''
-    copy = saved_copy(store, video_id, resolve_video, other_than=stored)
+    copy = (
+        saved_copy(store, video_id, resolve_video, other_than=stored)
+        if links_shared(settings)
+        else None
+    )
     if copy is not None:
         _other, source, crop = copy
         fresh = _link_copy(source, full.parent / f'{working}{source.suffix}')

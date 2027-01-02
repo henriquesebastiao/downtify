@@ -22,7 +22,9 @@ from downtify.library.album_completion import (
     LookupFailed,
     complete_album,
     find_editions,
+    kept_editions,
 )
+from downtify.library.album_editions import AlbumEditions
 from downtify.library.catalog import (
     LibraryContext,
     _filter_entries,
@@ -125,6 +127,8 @@ class FakeCatalogues:
         self.searches = 0
         self.reads: list[str] = []
         self.failing_reads: set[str] = set()
+        # Title searched for -> the only album ids Deezer lists for it.
+        self.listed: dict[str, list[str]] = {}
 
     def search_deezer(self, artist, title):
         self.searches += 1
@@ -133,6 +137,7 @@ class FakeCatalogues:
         rows = [
             {'album_id': e['album_id'], 'name': e['name'], 'artist': ARTIST}
             for e in self.editions.values()
+            if e['album_id'] in self.listed.get(title, self.editions)
         ]
         # Another artist's album of the same name never counts.
         return [*rows, {'album_id': '999', 'name': ALBUM, 'artist': 'Other'}]
@@ -339,6 +344,72 @@ def test_a_title_spelled_another_way_still_counts(library):
     assert candidate['owned_count'] == 3
 
 
+def test_a_version_named_on_one_side_only_counts_at_its_place(library):
+    library.extend([
+        # YouTube Music names the version, Deezer doesn't ...
+        _row('Risingson (Versione italiana)', 300, track_number=2),
+        # ... and the other way round.
+        _row('Teardrop', 330, track_number=3),
+        # Guests in the title, and a slash.
+        _row(
+            'Exchange / Horace Andy feat. Massive Attack', 252, track_number=4
+        ),
+    ])
+    edition = _edition(
+        '1',
+        ALBUM,
+        [
+            ('Angel', 379),
+            ('Risingson', 298),
+            ('Teardrop (EP Version)', 330),
+            ('Exchange', 251),
+        ],
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == [
+        'Risingson',
+        'Teardrop (EP Version)',
+        'Exchange',
+    ]
+    assert candidate['owned_count'] == 3
+
+
+def test_a_version_elsewhere_on_the_album_is_another_recording(library):
+    library.extend([
+        # A live take further down the album, not the song at 2.
+        _row('Risingson (Live)', 300, track_number=9),
+        # No track number in the tag: nothing says it is the song at 3.
+        _row('Teardrop (Live)', 330),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_a_version_at_its_place_needs_a_close_length(library):
+    library.append(_row('Risingson (Extended Mix)', 420, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_another_song_at_the_same_place_does_not_count(library):
+    # Same place, same length, another title: another album's track 2.
+    library.append(_row('Rising Force', 298, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+
+
+def test_a_version_the_edition_lists_too_is_not_borrowed(library):
+    # The edition has the song and its live take; the library the take,
+    # numbered as the song.
+    library.append(_row('Angel (Live)', 380, track_number=1))
+    edition = _edition('1', ALBUM, [('Angel', 379), ('Angel (Live)', 381)])
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert _owned(candidate) == ['Angel (Live)']
+
+
 def test_a_song_credited_to_someone_else_first_still_counts(library):
     library.extend([
         # The album's own song, its singer credited first in the tag.
@@ -366,6 +437,84 @@ def test_a_file_is_not_borrowed_from_another_song_of_the_edition(library):
     (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
     assert [t['owned'] for t in candidate['tracks']] == [False, True]
     assert candidate['owned_count'] == 1
+
+
+# ── another version ─────────────────────────────────────────────────────
+
+
+def _other(candidate) -> dict[str, dict[str, Any]]:
+    return {
+        t['name']: t['other_version']
+        for t in candidate['tracks']
+        if t.get('other_version')
+    }
+
+
+def test_a_song_the_album_has_in_another_length_is_another_version(library):
+    # The audio of the official video where the album track belongs: the
+    # song's title at the song's track number, 13 s longer.
+    library.extend([
+        _row('Angel', 379, track_number=1),
+        _row('Risingson', 311.5, track_number=2),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == ['Angel']
+    assert candidate['owned_count'] == 1
+    assert _other(candidate) == {
+        'Risingson': {
+            'library_file': f'{ARTIST}/{ALBUM}/{ARTIST} - Risingson.mp3',
+            'duration': 311.5,
+        }
+    }
+    assert 'library_file' not in candidate['tracks'][1]
+
+
+def test_another_version_may_spell_its_title_another_way(library):
+    library.append(
+        _row(
+            'The Comeback (feat. Band & Guest of Band)', 268.5, track_number=1
+        )
+    )
+    edition = _edition(
+        '1', ALBUM, [('The Comeback (feat. Guest of Band)', 255)]
+    )
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert list(_other(candidate)) == ['The Comeback (feat. Guest of Band)']
+
+
+def test_the_same_title_elsewhere_on_the_album_is_not_its_version(library):
+    library.extend([
+        # At another track number: a reprise, a bonus take.
+        _row('Risingson', 340, track_number=7),
+        # No track number in the tag.
+        _row('Teardrop', 400),
+    ])
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _owned(candidate) == []
+    assert _other(candidate) == {}
+
+
+def test_another_title_at_the_songs_place_is_not_its_version(library):
+    library.append(_row('Risingson (Live)', 340, track_number=2))
+    catalogues = FakeCatalogues([_edition('1', ALBUM, STANDARD)])
+    (candidate,) = _complete(catalogues)['candidates']
+    assert _other(candidate) == {}
+
+
+def test_another_song_of_the_edition_is_not_a_songs_other_version(library):
+    # Two bands on one album, each with an "Intro"; the file is the
+    # second one's, tagged as track 1.
+    library.append(
+        _row('Intro', 92, artist='Band B', artists=['Band B'], track_number=1)
+    )
+    edition = _edition('1', ALBUM, [('Intro', 60), ('Intro', 92)])
+    edition['tracks'][0]['artists'] = ['Band A']
+    edition['tracks'][1]['artists'] = ['Band B']
+    (candidate,) = _complete(FakeCatalogues([edition]))['candidates']
+    assert [t['owned'] for t in candidate['tracks']] == [False, True]
+    assert _other(candidate) == {}
 
 
 def _request(user_id: int, role: str = 'user') -> Request:
@@ -618,6 +767,48 @@ def test_editions_are_kept_for_a_while(library):
     # What the library has is worked out again every time.
     assert _owned(first['candidates'][0]) == ['Angel']
     assert _owned(second['candidates'][0]) == ['Angel', 'Teardrop']
+
+
+LIVE_ALBUM = 'Mezzanine (Live)'
+
+
+def _studio_and_live():
+    """Deezer with an album and its live album - one album by
+    ``album_key`` - listing the live one alone under its own title."""
+
+    catalogues = FakeCatalogues([
+        _edition('1', ALBUM, STANDARD),
+        _edition('2', LIVE_ALBUM, [('Angel (Live)', 421), ('Karmacoma', 300)]),
+    ])
+    catalogues.listed[LIVE_ALBUM] = ['2']
+    return catalogues
+
+
+def test_an_album_is_not_judged_by_another_albums_editions(library):
+    library.extend([
+        _row('Angel', 379),
+        _row('Angel (Live)', 420, album=LIVE_ALBUM),
+    ])
+    catalogues = _studio_and_live()
+
+    live = _complete(catalogues, title=LIVE_ALBUM)
+    studio = _complete(catalogues)
+
+    assert [c['id'] for c in live['candidates']] == ['2']
+    assert studio['candidates'][0]['id'] == '1'
+    assert _owned(studio['candidates'][0]) == ['Angel']
+
+
+def test_kept_editions_are_the_albums_own(library, tmp_path):
+    store = AlbumEditions(tmp_path / 'library.db')
+    catalogues = _studio_and_live()
+    find_editions(ARTIST, LIVE_ALBUM, catalogues.lookup(), store=store)
+    album_completion.clear_cache()
+
+    assert kept_editions(ARTIST, ALBUM, store) is None
+    assert [e['id'] for e in kept_editions(ARTIST, LIVE_ALBUM, store)] == ['2']
+    # The Library groups albums whatever the case: so are they kept.
+    assert kept_editions(ARTIST, ' mezzanine (LIVE)', store) is not None
 
 
 def test_a_partial_answer_is_not_kept(library):

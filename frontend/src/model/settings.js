@@ -154,6 +154,7 @@ const settings = ref({
   artist_watch_musicbrainz_kinds: ['mixtape', 'soundtrack'],
   artist_watch_complete_albums: false,
   write_isrc: true,
+  youtube_pause_when_signed_out: true,
   write_replaygain: false,
   acoustid_enabled: false,
   aurral_enabled: false,

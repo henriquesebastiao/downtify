@@ -88,6 +88,7 @@ from downtify.playlists.catalog import PlaylistCatalog
 from downtify.playlists.hidden import HiddenSongs, PlaylistHiddenSongs
 from downtify.playlists.spotify_cache import PlaylistSpotifyCache
 from downtify.sources import providers
+from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.tagging.cover_cache import CoverArtCache
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
@@ -1510,6 +1511,9 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
                     )
             if delay_seconds > 0 and index != len(new_tracks) - 1:
                 await asyncio.sleep(delay_seconds)
+        except YouTubeHeldError as exc:
+            # Not a failure: tried again on the next check.
+            logger.info('{} ({})', exc, track_id)
         except Exception as exc:
             logger.exception('Failed to auto-download track {}', track_id)
             # Only the download itself failing makes it a failed track.
@@ -1972,8 +1976,11 @@ def _record_failure(
     song: dict[str, Any],
     error: BaseException,
 ) -> None:
-    """Best effort: a failure that can't be recorded is only logged."""
+    """Best effort: a failure that can't be recorded is only logged.
+    A song waiting for the YouTube cookies is no failure."""
 
+    if isinstance(error, YouTubeHeldError):
+        return
     try:
         db.history.record_failure(playlist_id, song, str(error))
     except Exception:
@@ -3433,6 +3440,10 @@ async def check_artist(  # noqa: PLR0914  # one sweep: discography, releases, tr
                 'message': 'download_excluded',
                 'playlist_name': playlist.name,
             })
+        except YouTubeHeldError as exc:
+            # Not a failure: tried again on the next check.
+            ok = False
+            logger.info('{} ({})', exc, track_id)
         except Exception as exc:
             ok = False
             logger.exception(

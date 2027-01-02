@@ -27,8 +27,10 @@ Incomplete albums (issue #724, see
   ``last.albums``, is ``{scanned_at, scope, albums, counts, failed,
   lookups, cancelled}`` - ``albums`` the incomplete ones closest to
   complete first, each ``{key, artist, title, year, songs, cover_file,
-  owned, total, missing, editions, edition: {source, id, title, year,
-  cover_url, url, release_type}, missing_at}``. ``502``
+  owned, total, missing, other_version, editions, edition: {source, id,
+  title, year, cover_url, url, release_type}, missing_at}`` -
+  ``other_version`` the songs the album has in another version, which
+  ``missing`` and a download leave out. ``502``
   ``albums_unreachable`` (as the job's error) when the catalogues can't
   be reached.
 * ``POST /albums/download`` (``{albums: [{artist, album, edition:

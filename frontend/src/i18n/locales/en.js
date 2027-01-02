@@ -574,6 +574,8 @@ export default {
     yourLibrary: 'Your library',
     openLibrary: 'Open library',
     size: 'On disk',
+    musicVideos: 'Music videos',
+    musicVideosSize: 'Music videos on disk',
     jumpBackIn: 'Jump back in',
     recentlyAdded: 'Recently added',
     playlists: 'Your playlists',
@@ -877,6 +879,14 @@ export default {
     },
     pausedTitle: 'Downloads paused',
     pausedBody: 'No new downloads will start until resumed.',
+    youtubeHoldTitle: 'YouTube downloads paused: cookies signed out',
+    youtubeHoldBody:
+      'Songs that need YouTube wait instead of downloading a clean version. Other sources keep downloading. Upload a fresh cookies.txt to go on.',
+    youtubeHoldCount: {
+      one: '{count} song is waiting for YouTube.',
+      other: '{count} songs are waiting for YouTube.',
+    },
+    youtubeHoldOpen: 'Open YouTube cookies',
     memoryHoldTitle: 'Waiting for memory',
     memoryHoldBody:
       'Memory is nearly full, so no new downloads start. Downloads already running finish, and the queue goes on by itself once memory drops.',
@@ -1192,6 +1202,8 @@ export default {
     videoDialogTitle: 'Music videos found',
     videoDialogHint:
       'None of these has been downloaded yet. Tick the songs whose video you want; each is saved next to its song. A video found for several songs is downloaded once.',
+    videoDialogHintEach:
+      'None of these has been downloaded yet. Tick the songs whose video you want; each is saved next to its song. A video found for several songs is downloaded for each of them, as set in Settings.',
     videoFilter: 'Filter by song, artist or video',
     videoSelectAll: 'Select all ({count})',
     videoSelected: 'Selected: {count}',
@@ -1223,8 +1235,34 @@ export default {
     videoLyric: 'Lyric video',
     videoArtistsNote:
       'Only songs by the artists named under Settings → Downloads & files → Music videos are looked up.',
+    music_video_check: 'Check saved music videos',
+    music_video_checkHint:
+      'Reads the YouTube title of each saved music video and lists the ones that are not the song’s music video. Nothing is downloaded.',
+    videoCheckButton: 'Check saved videos',
+    videoFlaggedButton: 'Saved videos to look at ({count})',
+    videoCheckHint:
+      'A video saved before playthroughs and “official audio” uploads were told apart may be one of them. “Check saved videos” reads each saved video’s title on YouTube, lists those, and names the live ones. Nothing is downloaded.',
+    videoCheckNote:
+      'Nothing is downloaded or changed here: the check only reads each saved video’s title on YouTube. You decide afterwards what happens to the ones it lists.',
+    videoCheckWorking: 'Checking saved music videos',
+    videoCheckPaused: 'Check paused',
+    videoCheckDone: 'Check finished',
+    videoCheckCancelled: 'Check stopped',
+    videoCheckChecked: 'Checked',
+    videoCheckSkipped: 'Not checked',
+    videoFlaggedTitle: 'Saved videos to look at',
+    videoFlaggedHint:
+      'By its title on YouTube, none of these is the song’s music video. Remove it, remove it and look for another, or keep it as it is.',
+    videoFlaggedOther: 'Playthrough or the like',
+    videoFlaggedAudio: 'Audio only',
+    videoFlaggedNone: 'Nothing to look at.',
+    videoKeep: 'Keep',
+    videoRemove: 'Remove video',
+    videoLookAgain: 'Look for another ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Looking for a music video',
     stageVideoDownload: 'Downloading the music video',
+    stageVideoCheck: 'Reading the video’s title',
     loadFailed: "Couldn't load the library upgrade",
   },
   stats: {
@@ -1334,6 +1372,7 @@ export default {
     adminOnlyHint: 'Ask an admin of this server for the storage figures.',
     loadFailed: "Couldn't load the storage figures.",
     tileLibrary: 'Library',
+    tileMusicVideos: 'Music videos',
     tileAdded: {
       one: 'Added in the last day',
       other: 'Added in {count} days',
@@ -1485,6 +1524,7 @@ export default {
     },
     kind: {
       audio: 'Songs',
+      music_videos: 'Music videos',
       podcasts: 'Podcasts',
       lyrics: 'Lyrics',
       images: 'Images',
@@ -1517,6 +1557,13 @@ export default {
     complete: 'Already complete: you have every song of this edition.',
     partial: "Some editions couldn't be read. Try again later to see them all.",
     inLibrary: 'In your library',
+    otherVersion: '{have} instead of {listed}: another version in your library',
+    otherVersionCount: {
+      one: '{count} in another version',
+      other: '{count} in another version',
+    },
+    otherVersionHint:
+      'Another version: the song is on this album at its track number, with another length (often the audio of the music video). It isn’t ticked, because a download would land next to that file. An admin can replace the file’s audio instead.',
     download: { one: 'Download {count} song', other: 'Download {count} songs' },
     notFound: "Downtify couldn't find this album",
     notFoundBody:
@@ -2483,6 +2530,11 @@ export default {
     musicVideoQualityHint:
       'How tall the picture of a saved video may be. Up to 1080p it is H.264, which every player shows. Taller pictures are VP9 or AV1, which not every player shows, in files several times larger. Videos already saved stay as they are.',
     musicVideoQualityBest: 'Best available',
+    musicVideoShared: 'Same video for several songs',
+    musicVideoSharedHint:
+      'A single, its album and a compilation often share one music video. Hard links: it is downloaded once and the other songs get the same file under their own name, taking no extra room (where a link isn’t possible, it is copied). For each song: every song downloads its own copy.',
+    musicVideoSharedLink: 'Download once, hard links for the others',
+    musicVideoSharedDownload: 'Download for each song',
     musicVideoLyric: 'Lyric videos too',
     musicVideoLyricHint:
       'When a song has no music video, save its lyric video instead. Off: music videos only. An upload that only shows a picture to the song (“Official Audio”, a visualizer) is never saved.',
@@ -2757,6 +2809,9 @@ export default {
     youtubeInfoKeepLabel: 'Keeping the original (Opus) instead',
     youtubeInfoKeep:
       "Check that every app, player and speaker you use can play Opus. Sonos speakers can't play Opus files at all. Navidrome and player apps can convert on the fly when casting, but that is another lossy conversion and can cause playback glitches.",
+    youtubePauseSignedOut: 'Pause YouTube downloads while signed out',
+    youtubePauseSignedOutHint:
+      'While the YouTube cookies are signed out, songs that need YouTube wait instead of downloading the clean version with the swear words cut. slskd and other sources keep downloading, and the waiting songs download by themselves once the cookies work again.',
     keepYoutubeOriginal: 'Keep YouTube’s original audio',
     keepYoutubeOriginalHint:
       'On: YouTube songs keep their own Opus (or M4A when Opus is in Formats to avoid) with no conversion, and the download format above then applies only to other sources. Off: YouTube songs are converted to the download format.',
@@ -3907,6 +3962,7 @@ export default {
       'This only removes the saved image file — nothing else is affected.',
   },
   videos: {
+    live: 'Live',
     watch: 'Watch {name}',
     watchedShare: 'Watched',
     listen: 'Listen to the song',

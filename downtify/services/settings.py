@@ -101,6 +101,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # instead of converting it to ``format``; formats to avoid still
     # apply (downloader.youtube_original_spec).
     'keep_youtube_original': False,
+    # While the YouTube cookies are signed out, songs that need YouTube
+    # wait instead of downloading a clean edit (sources/ytdlp/youtube_hold).
+    'youtube_pause_when_signed_out': True,
     'output': '{artists} - {title}.{output-ext}',
     'generate_m3u': True,
     # Save each downloaded song's music video next to it (issue #680,
@@ -115,6 +118,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Artists music videos are limited to, for new downloads and for the
     # library upgrade's lookup; empty = every artist.
     'music_video_artists': [],
+    # A video another song has saved: 'link' gives the next song the same
+    # file (a hard link, one download), 'download' a download of its own.
+    'music_video_shared': music_video.DEFAULT_SHARED,
     'download_cover_art_playlists': True,
     # Whether Downtify may save an artist's photo/banner on its own: when
     # their Library page is first opened and when one of their tracks

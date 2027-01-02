@@ -589,6 +589,8 @@ export default {
     yourLibrary: 'Könyvtárad',
     openLibrary: 'Könyvtár megnyitása',
     size: 'Lemezen',
+    musicVideos: 'Videoklipek',
+    musicVideosSize: 'Videoklipek a lemezen',
     jumpBackIn: 'Folytasd',
     recentlyAdded: 'Nemrég hozzáadva',
     playlists: 'Lejátszási listáid',
@@ -895,6 +897,15 @@ export default {
     },
     pausedTitle: 'Letöltések szüneteltetve',
     pausedBody: 'A folytatásig nem indul új letöltés.',
+    youtubeHoldTitle:
+      'YouTube-letöltések szüneteltetve: a sütik kijelentkeztek',
+    youtubeHoldBody:
+      'A YouTube-ot igénylő dalok várnak, ahelyett hogy tisztított változat töltődne le. A többi forrás tovább tölt. A folytatáshoz tölts fel egy új cookies.txt fájlt.',
+    youtubeHoldCount: {
+      one: '{count} dal vár a YouTube-ra.',
+      other: '{count} dal vár a YouTube-ra.',
+    },
+    youtubeHoldOpen: 'YouTube-sütik megnyitása',
     memoryHoldTitle: 'Memóriára vár',
     memoryHoldBody:
       'A memória majdnem megtelt, ezért nem indul új letöltés. A futó letöltések befejeződnek, és a sor magától folytatódik, amint a memória csökken.',
@@ -1213,6 +1224,8 @@ export default {
     videoDialogTitle: 'Megtalált videoklipek',
     videoDialogHint:
       'Ezek közül még semmi sincs letöltve. Jelöld be azokat a dalokat, amelyek videoklipjét szeretnéd; mindegyik a dala mellé kerül. A több dalhoz talált videoklip csak egyszer töltődik le.',
+    videoDialogHintEach:
+      'Ezek közül még semmi sincs letöltve. Jelöld be azokat a dalokat, amelyek videoklipjét szeretnéd; mindegyik a dala mellé kerül. A több dalhoz talált videoklip a beállítások szerint minden dalhoz külön letöltődik.',
     videoFilter: 'Szűrés dal, előadó vagy videoklip szerint',
     videoSelectAll: 'Összes kijelölése ({count})',
     videoSelected: 'Kijelölve: {count}',
@@ -1244,8 +1257,34 @@ export default {
     videoLyric: 'Dalszöveges videó',
     videoArtistsNote:
       'Csak a Beállítások → Letöltések és fájlok → Videoklipek alatt megadott előadók dalaira keres.',
+    music_video_check: 'Mentett videoklipek ellenőrzése',
+    music_video_checkHint:
+      'Beolvassa minden mentett videoklip YouTube-címét, és felsorolja azokat, amelyek nem a dal videoklipjei. Semmi sem töltődik le.',
+    videoCheckButton: 'Mentett videók ellenőrzése',
+    videoFlaggedButton: 'Átnézendő mentett videók ({count})',
+    videoCheckHint:
+      'Az a videó, amely még azelőtt lett mentve, hogy a playthrough-kat és az „official audio” feltöltéseket meg lehetett különböztetni, lehet ilyen. A „Mentett videók ellenőrzése” beolvassa minden mentett videó YouTube-címét, felsorolja ezeket, és megjelöli az élő felvételeket. Semmi sem töltődik le.',
+    videoCheckNote:
+      'Itt semmi sem töltődik le és semmi sem változik: az ellenőrzés csak beolvassa minden mentett videó YouTube-címét. Utána eldöntheted, mi legyen a felsoroltakkal.',
+    videoCheckWorking: 'Mentett videoklipek ellenőrzése',
+    videoCheckPaused: 'Ellenőrzés szüneteltetve',
+    videoCheckDone: 'Ellenőrzés kész',
+    videoCheckCancelled: 'Ellenőrzés leállítva',
+    videoCheckChecked: 'Ellenőrizve',
+    videoCheckSkipped: 'Nincs ellenőrizve',
+    videoFlaggedTitle: 'Átnézendő mentett videók',
+    videoFlaggedHint:
+      'A YouTube-címe alapján ezek közül egyik sem a dal videoklipje. Távolítsd el, távolítsd el és keress másikat, vagy tartsd meg úgy, ahogy van.',
+    videoFlaggedOther: 'Playthrough vagy hasonló',
+    videoFlaggedAudio: 'Csak hang',
+    videoFlaggedNone: 'Nincs mit átnézni.',
+    videoKeep: 'Megtartás',
+    videoRemove: 'Videó eltávolítása',
+    videoLookAgain: 'Másik keresése ({count})',
+    videoLive: 'Élő',
     stageVideoLookup: 'Videoklip keresése',
     stageVideoDownload: 'Videoklip letöltése',
+    stageVideoCheck: 'A videó címének beolvasása',
     loadFailed: 'A könyvtár feljavítása nem tölthető be',
   },
   stats: {
@@ -1357,6 +1396,7 @@ export default {
       'Kérd el a tárhelyadatokat a szerver egyik adminisztrátorától.',
     loadFailed: 'Nem sikerült betölteni a tárhelyadatokat.',
     tileLibrary: 'Könyvtár',
+    tileMusicVideos: 'Videoklipek',
     tileAdded: {
       one: 'Az utolsó napon hozzáadva',
       other: '{count} nap alatt hozzáadva',
@@ -1461,6 +1501,7 @@ export default {
     },
     kind: {
       audio: 'Dalok',
+      music_videos: 'Videoklipek',
       podcasts: 'Podcastok',
       lyrics: 'Dalszövegek',
       images: 'Képek',
@@ -1540,6 +1581,13 @@ export default {
     partial:
       'Néhány kiadást nem sikerült beolvasni. Próbáld újra később, hogy mindet lásd.',
     inLibrary: 'A könyvtáradban',
+    otherVersion: '{have}, nem {listed}: más változat van a könyvtáradban',
+    otherVersionCount: {
+      one: '{count} más változatban',
+      other: '{count} más változatban',
+    },
+    otherVersionHint:
+      'Más változat: a szám megvan ezen az albumon a saját sorszámán, de más hosszal (gyakran a videoklip hangjával). Nincs bejelölve, mert a letöltés e fájl mellé kerülne. Egy adminisztrátor ehelyett kicserélheti a fájl hangját.',
     download: {
       one: '{count} szám letöltése',
       other: '{count} szám letöltése',
@@ -2533,6 +2581,11 @@ export default {
     musicVideoQualityHint:
       'Milyen magas lehet egy mentett videó képe. 1080p-ig H.264, amelyet minden lejátszó megjelenít. A magasabb kép VP9 vagy AV1, amelyet nem minden lejátszó jelenít meg, és a fájl többszörös méretű. A már mentett videók változatlanok maradnak.',
     musicVideoQualityBest: 'Elérhető legjobb',
+    musicVideoShared: 'Ugyanaz a videoklip több dalhoz',
+    musicVideoSharedHint:
+      'Egy kislemez, az albuma és egy válogatás gyakran ugyanazt a videoklipet kapja. Hard linkek: egyszer töltődik le, a többi dal ugyanazt a fájlt kapja a saját nevén, további hely nélkül (ahol link nem lehetséges, másolat készül). Minden dalhoz: minden dal saját példányt tölt le.',
+    musicVideoSharedLink: 'Egyszeri letöltés, hard linkek a többihez',
+    musicVideoSharedDownload: 'Letöltés minden dalhoz',
     musicVideoLyric: 'Dalszöveges videók is',
     musicVideoLyricHint:
       'Ha egy dalnak nincs videoklipje, helyette a dalszöveges videója kerül mentésre. Kikapcsolva: csak videoklipek. Azok a feltöltések, amelyek csak egy képet mutatnak a dalhoz („Official Audio”, vizualizáció), soha nem kerülnek mentésre.',
@@ -2757,6 +2810,9 @@ export default {
     youtubeInfoKeepLabel: 'Inkább az eredeti (Opus) megtartása',
     youtubeInfoKeep:
       'Ellenőrizd, hogy minden használt alkalmazás, lejátszó és hangszóró le tud-e játszani Opust. A Sonos hangszórók egyáltalán nem tudnak Opus fájlokat lejátszani. A Navidrome és a lejátszó alkalmazások tudnak menet közben átalakítani, de az újabb veszteséges átalakítás, és lejátszási hibákat okozhat.',
+    youtubePauseSignedOut: 'YouTube-letöltések szüneteltetése kijelentkezéskor',
+    youtubePauseSignedOutHint:
+      'Amíg a YouTube-sütik ki vannak jelentkezve, a YouTube-ot igénylő dalok várnak, ahelyett hogy a kivágott káromkodásokkal tisztított változat töltődne le. Az slskd és a többi forrás tovább tölt, a várakozó dalok pedig maguktól letöltődnek, amint a sütik újra működnek.',
     keepYoutubeOriginal: 'A YouTube eredeti hangjának megtartása',
     keepYoutubeOriginalHint:
       'Be: a YouTube-dalok megtartják a saját Opusukat (vagy M4A-t, ha az Opus az Kerülendő formátumok között van) átalakítás nélkül, a fenti letöltési formátum pedig csak a többi forrásra vonatkozik. Ki: a YouTube-dalok a letöltési formátumba lesznek átalakítva.',
@@ -3996,6 +4052,7 @@ export default {
       'Ez csak a mentett képfájlt távolítja el — semmi mást nem érint.',
   },
   videos: {
+    live: 'Élő',
     watch: '{name} megtekintése',
     watchedShare: 'Megnézve',
     listen: 'A dal meghallgatása',

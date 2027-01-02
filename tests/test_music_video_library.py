@@ -38,6 +38,8 @@ def test_store_lists_every_video_newest_first(tmp_path):
         'video_id': 'aaaaaaaaaaa',
         'added_at': rows[1]['added_at'],
         'crop': 'full',
+        # Not checked yet (Upgrade library > Check saved videos).
+        'kind': '',
     }
     assert not rows[0]['video_id']
 

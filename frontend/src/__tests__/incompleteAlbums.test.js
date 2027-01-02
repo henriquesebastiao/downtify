@@ -94,6 +94,22 @@ describe('incomplete albums', () => {
     expect([...stillPicked(picked, result.albums)]).toEqual(['a', 'b'])
   })
 
+  it('has nothing to download for an album that only has other versions', () => {
+    // Two songs short as the edition has them; both are there, in
+    // another version.
+    const albums = [
+      album('a', 1, { other_version: 1 }),
+      album('d', 0, { total: 4, other_version: 2 }),
+    ]
+    const picked = new Set(['a', 'd'])
+    expect(pickable(albums).map((a) => a.key)).toEqual(['a'])
+    expect(selectionCounts(albums, picked)).toEqual({ albums: 1, songs: 1 })
+    expect(downloadPayload(albums, picked).map((a) => a.album)).toEqual([
+      'Album a',
+    ])
+    expect([...stillPicked(picked, albums)]).toEqual(['a'])
+  })
+
   it('takes albums out as the server does when they are set aside', () => {
     const next = withoutAlbums(result, ['b'])
     expect(next.albums.map((a) => a.key)).toEqual(['a', 'c'])

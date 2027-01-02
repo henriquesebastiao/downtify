@@ -72,6 +72,40 @@ describe('load', () => {
   })
 })
 
+describe('music videos in the summary', () => {
+  it('takes their number and size from the summary', async () => {
+    getLibrarySummary.mockResolvedValue({
+      data: {
+        track_count: 3,
+        music_video_count: 2,
+        music_video_songs: 3,
+        music_video_bytes: 4096,
+        recent_albums: [],
+      },
+    })
+    listPlaylists.mockResolvedValue({ data: [] })
+    getPlaylistBatches.mockResolvedValue({ data: { playlists: [] } })
+
+    const library = useLibrary()
+    await library.load({ force: true })
+
+    expect(library.musicVideoCount.value).toBe(2)
+    expect(library.musicVideoBytes.value).toBe(4096)
+  })
+
+  it('has none when a server says nothing of them', async () => {
+    getLibrarySummary.mockResolvedValue({ data: { track_count: 1 } })
+    listPlaylists.mockResolvedValue({ data: [] })
+    getPlaylistBatches.mockResolvedValue({ data: { playlists: [] } })
+
+    const library = useLibrary()
+    await library.load({ force: true })
+
+    expect(library.musicVideoCount.value).toBe(0)
+    expect(library.musicVideoBytes.value).toBe(0)
+  })
+})
+
 describe('load and a page asking for its list at the same time', () => {
   async function freshLibrary() {
     vi.resetModules()

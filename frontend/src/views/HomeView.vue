@@ -432,6 +432,19 @@ const stats = computed(() => [
     value: library.artistCount.value.toLocaleString(),
   },
   { label: t('home.size'), value: formatBytes(library.totalSize.value) },
+  // Saved music videos, each file once however many songs share it.
+  ...(library.musicVideoCount.value
+    ? [
+        {
+          label: t('home.musicVideos'),
+          value: library.musicVideoCount.value.toLocaleString(),
+        },
+        {
+          label: t('home.musicVideosSize'),
+          value: formatBytes(library.musicVideoBytes.value),
+        },
+      ]
+    : []),
 ])
 
 const recentAlbums = computed(() =>

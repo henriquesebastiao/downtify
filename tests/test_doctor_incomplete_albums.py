@@ -9,6 +9,9 @@ the "not interested" list are real stores on temporary databases. See
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -352,6 +355,31 @@ def test_an_album_whose_songs_are_only_spelled_differently_is_complete():
     assert result['counts']['complete'] == 2
 
 
+def test_a_song_in_another_version_is_told_apart_from_a_missing_one():
+    entries = [
+        _row('Portishead', 'Dummy', 'Mysterons', 302, track_number=1),
+        # Listed as 254 s: the album has the song, in another version.
+        _row('Portishead', 'Dummy', 'Sour Times', 280, track_number=2),
+        # Nothing missing, one song in another version (listed as 298 s).
+        _row('Air', 'Moon Safari', 'La Femme d’Argent', 430, track_number=1),
+        _row('Air', 'Moon Safari', 'Sexy Boy', 180, track_number=2),
+    ]
+    result = _check(entries, _catalogue())
+    albums = _verdicts(result)
+    dummy = albums['Portishead', 'Dummy']
+    assert (dummy['owned'], dummy['total']) == (1, 3)
+    assert (dummy['missing'], dummy['other_version']) == (1, 1)
+    assert dummy['missing_at'] == [2]
+    # Still listed: the album track itself isn't there.
+    safari = albums['Air', 'Moon Safari']
+    assert safari['verdict'] == 'incomplete'
+    assert (safari['owned'], safari['total']) == (1, 2)
+    assert (safari['missing'], safari['other_version']) == (0, 1)
+    assert safari['missing_at'] == []
+    # Fewest missing first.
+    assert [a['title'] for a in result['albums']] == ['Moon Safari', 'Dummy']
+
+
 def test_the_check_reads_fewer_editions_and_the_dialog_reads_them_all(
     store,
 ):
@@ -540,6 +568,57 @@ def test_album_editions_store(backend_db, clock):
     assert store.get('k1', candidates=3) is None
     assert store.forget('k5') == 1
     assert store.forget() == 2
+
+
+def _kept_by_an_older_downtify(store, key, editions):
+    """Album *key*'s answer as Downtify kept it before it read a Deezer
+    album past the 25 tracks its own answer embeds."""
+
+    store.put(key, editions, candidates=3, more=False)
+    raw = json.dumps(editions, separators=(',', ':')).encode('utf-8')
+    with store.db.connect() as conn:
+        conn.execute(
+            'UPDATE album_editions SET editions = ? WHERE album_key = ?',
+            (base64.b64encode(zlib.compress(raw)).decode('ascii'), key),
+        )
+
+
+def _edition_of(count: int, source: str = 'deezer'):
+    songs = [(f'Song {n}', 200) for n in range(1, count + 1)]
+    return {**_edition('1', 'Artist', 'Long Album', songs), 'source': source}
+
+
+def test_a_deezer_album_kept_as_its_first_25_tracks_is_looked_up_again(
+    backend_db, clock
+):
+    store = AlbumEditions(backend_db, clock=clock)
+    _kept_by_an_older_downtify(store, 'cut', [_edition_of(25)])
+
+    assert store.get('cut', candidates=3) is None
+
+
+@pytest.mark.parametrize(
+    'edition', [_edition_of(24), _edition_of(26), _edition_of(25, 'youtube')]
+)
+def test_other_answers_of_an_older_downtify_stay_kept(
+    backend_db, clock, edition
+):
+    store = AlbumEditions(backend_db, clock=clock)
+    _kept_by_an_older_downtify(store, 'whole', [edition])
+
+    (kept,) = store.get('whole', candidates=3)
+    assert len(kept['tracks']) == len(edition['tracks'])
+
+
+def test_a_deezer_album_of_25_tracks_read_whole_stays_kept(backend_db, clock):
+    store = AlbumEditions(backend_db, clock=clock)
+    edition = _edition_of(25)
+    store.put('whole', [edition], candidates=3, more=False)
+
+    (kept,) = store.get('whole', candidates=3)
+    assert len(kept['tracks']) == 25
+    # As it was put: nothing of how it is kept comes back with it.
+    assert set(kept) == set(edition)
 
 
 def test_ignored_albums_store(backend_db):
@@ -741,6 +820,21 @@ def test_download_skips_songs_the_library_got_meanwhile(doctor):
     assert answer['skipped_owned'] == 1
     names = [s['name'] for s in doctor['queued'][0]['songs']]
     assert 'Risingson' not in names
+
+
+def test_download_leaves_a_song_in_another_version_alone(doctor):
+    # "Strangers" is listed as 238 s; a download next to the file would
+    # make it a second track 3.
+    doctor['entries'].append(
+        _row('Portishead', 'Dummy', 'Strangers', 270, track_number=3)
+    )
+    _scan()
+    answer = _download({'artist': 'Portishead', 'album': 'Dummy'})
+    assert answer['queued'] == 1
+    assert answer['failed'] == []
+    (song,) = doctor['queued'][0]['songs']
+    assert song['name'] == 'Mysterons'
+    assert 'other_version' not in song
 
 
 def test_download_takes_only_albums_and_editions_the_check_found(doctor):

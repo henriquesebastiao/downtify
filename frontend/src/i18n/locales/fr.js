@@ -600,6 +600,8 @@ export default {
     yourLibrary: 'Votre bibliothèque',
     openLibrary: 'Ouvrir la bibliothèque',
     size: 'Sur le disque',
+    musicVideos: 'Clips vidéo',
+    musicVideosSize: 'Clips vidéo sur le disque',
     jumpBackIn: 'Reprendre l’écoute',
     recentlyAdded: 'Ajouts récents',
     playlists: 'Vos playlists',
@@ -912,6 +914,14 @@ export default {
     },
     pausedTitle: 'Téléchargements en pause',
     pausedBody: 'Aucun nouveau téléchargement ne démarrera avant la reprise.',
+    youtubeHoldTitle: 'Téléchargements YouTube en pause : cookies déconnectés',
+    youtubeHoldBody:
+      'Les morceaux qui ont besoin de YouTube attendent au lieu de télécharger une version censurée. Les autres sources continuent. Envoyez un nouveau cookies.txt pour reprendre.',
+    youtubeHoldCount: {
+      one: '{count} morceau attend YouTube.',
+      other: '{count} morceaux attendent YouTube.',
+    },
+    youtubeHoldOpen: 'Ouvrir les cookies YouTube',
     memoryHoldTitle: 'En attente de mémoire',
     memoryHoldBody:
       "La mémoire est presque pleine, donc aucun nouveau téléchargement ne démarre. Ceux en cours se terminent, et la file reprend d'elle-même dès que la mémoire baisse.",
@@ -1233,6 +1243,8 @@ export default {
     videoDialogTitle: 'Clips trouvés',
     videoDialogHint:
       'Rien de tout cela n’a encore été téléchargé. Cochez les morceaux dont vous voulez le clip ; chacun est enregistré à côté de son morceau. Un clip trouvé pour plusieurs morceaux n’est téléchargé qu’une fois.',
+    videoDialogHintEach:
+      'Rien de tout cela n’a encore été téléchargé. Cochez les morceaux dont vous voulez le clip ; chacun est enregistré à côté de son morceau. Un clip trouvé pour plusieurs morceaux est téléchargé pour chacun d’eux, comme le veulent les réglages.',
     videoFilter: 'Filtrer par morceau, artiste ou clip',
     videoSelectAll: 'Tout sélectionner ({count})',
     videoSelected: 'Sélectionnés : {count}',
@@ -1264,8 +1276,34 @@ export default {
     videoLyric: 'Vidéo avec paroles',
     videoArtistsNote:
       'Seuls les titres des artistes indiqués dans Paramètres → Téléchargements et fichiers → Clips vidéo sont recherchés.',
+    music_video_check: 'Vérifier les clips enregistrés',
+    music_video_checkHint:
+      'Lit le titre YouTube de chaque clip enregistré et liste ceux qui ne sont pas le clip du morceau. Rien n’est téléchargé.',
+    videoCheckButton: 'Vérifier les vidéos enregistrées',
+    videoFlaggedButton: 'Vidéos enregistrées à examiner ({count})',
+    videoCheckHint:
+      'Une vidéo enregistrée avant que les playthroughs et les « official audio » soient distingués peut en faire partie. « Vérifier les vidéos enregistrées » lit le titre YouTube de chaque vidéo enregistrée, liste celles-ci et signale les vidéos live. Rien n’est téléchargé.',
+    videoCheckNote:
+      'Rien n’est téléchargé ni modifié ici : la vérification lit seulement le titre YouTube de chaque vidéo enregistrée. Vous décidez ensuite du sort de celles qu’elle liste.',
+    videoCheckWorking: 'Vérification des clips enregistrés',
+    videoCheckPaused: 'Vérification en pause',
+    videoCheckDone: 'Vérification terminée',
+    videoCheckCancelled: 'Vérification arrêtée',
+    videoCheckChecked: 'Vérifié',
+    videoCheckSkipped: 'Non vérifié',
+    videoFlaggedTitle: 'Vidéos enregistrées à examiner',
+    videoFlaggedHint:
+      'D’après son titre sur YouTube, aucune de ces vidéos n’est le clip du morceau. Supprimez-la, supprimez-la et cherchez-en une autre, ou gardez-la telle quelle.',
+    videoFlaggedOther: 'Playthrough ou similaire',
+    videoFlaggedAudio: 'Audio seul',
+    videoFlaggedNone: 'Rien à examiner.',
+    videoKeep: 'Garder',
+    videoRemove: 'Supprimer la vidéo',
+    videoLookAgain: 'En chercher une autre ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Recherche d’un clip',
     stageVideoDownload: 'Téléchargement du clip',
+    stageVideoCheck: 'Lecture du titre de la vidéo',
     loadFailed: 'Impossible de charger l’amélioration de la bibliothèque',
   },
   stats: {
@@ -1378,6 +1416,7 @@ export default {
       'Demandez les chiffres de stockage à un administrateur de ce serveur.',
     loadFailed: 'Impossible de charger les chiffres de stockage.',
     tileLibrary: 'Bibliothèque',
+    tileMusicVideos: 'Clips vidéo',
     tileAdded: {
       one: 'Ajouté le dernier jour',
       other: 'Ajouté en {count} jours',
@@ -1484,6 +1523,7 @@ export default {
     },
     kind: {
       audio: 'Titres',
+      music_videos: 'Clips vidéo',
       podcasts: 'Podcasts',
       lyrics: 'Paroles',
       images: 'Images',
@@ -1564,6 +1604,14 @@ export default {
     partial:
       'Certaines éditions n’ont pas pu être lues. Réessayez plus tard pour les voir toutes.',
     inLibrary: 'Dans votre bibliothèque',
+    otherVersion:
+      '{have} au lieu de {listed} : autre version dans votre bibliothèque',
+    otherVersionCount: {
+      one: '{count} dans une autre version',
+      other: '{count} dans une autre version',
+    },
+    otherVersionHint:
+      'Autre version : le titre est sur cet album à son numéro de piste, avec une autre durée (souvent l’audio du clip). Il n’est pas coché, car un téléchargement se placerait à côté de ce fichier. Un administrateur peut remplacer l’audio du fichier à la place.',
     download: {
       one: 'Télécharger {count} titre',
       other: 'Télécharger {count} titres',
@@ -2574,6 +2622,12 @@ export default {
     musicVideoQualityHint:
       'La hauteur maximale de l’image d’une vidéo enregistrée. Jusqu’en 1080p, c’est du H.264, que tous les lecteurs affichent. Au-delà, c’est du VP9 ou de l’AV1, que tous les lecteurs n’affichent pas, dans des fichiers plusieurs fois plus gros. Les vidéos déjà enregistrées restent telles quelles.',
     musicVideoQualityBest: 'La meilleure disponible',
+    musicVideoShared: 'Même clip pour plusieurs morceaux',
+    musicVideoSharedHint:
+      'Un single, son album et une compilation partagent souvent le même clip. Liens physiques : il est téléchargé une fois et les autres morceaux reçoivent le même fichier sous leur propre nom, sans place en plus (là où un lien est impossible, il est copié). Pour chaque morceau : chaque morceau télécharge sa propre copie.',
+    musicVideoSharedLink:
+      'Télécharger une fois, liens physiques pour les autres',
+    musicVideoSharedDownload: 'Télécharger pour chaque morceau',
     musicVideoLyric: 'Aussi les vidéos avec paroles',
     musicVideoLyricHint:
       'Quand un titre n’a pas de clip, sa vidéo avec paroles est enregistrée à la place. Désactivé : uniquement les clips. Les vidéos qui ne montrent qu’une image sur le titre (« Official Audio », visualiseur) ne sont jamais enregistrées.',
@@ -2797,6 +2851,10 @@ export default {
     youtubeInfoKeepLabel: 'Garder plutôt l’original (Opus)',
     youtubeInfoKeep:
       'Vérifiez que chaque application, lecteur et enceinte que vous utilisez sait lire l’Opus. Les enceintes Sonos ne peuvent pas lire du tout les fichiers Opus. Navidrome et les applications de lecture peuvent convertir à la volée lors de la diffusion, mais c’est une autre conversion avec perte qui peut causer des saccades.',
+    youtubePauseSignedOut:
+      'Mettre en pause les téléchargements YouTube une fois déconnecté',
+    youtubePauseSignedOutHint:
+      'Tant que les cookies YouTube sont déconnectés, les morceaux qui ont besoin de YouTube attendent au lieu de télécharger la version censurée, gros mots coupés. slskd et les autres sources continuent, et les morceaux en attente se téléchargent d’eux-mêmes dès que les cookies refonctionnent.',
     keepYoutubeOriginal: 'Garder l’audio d’origine de YouTube',
     keepYoutubeOriginalHint:
       'Activé : les morceaux YouTube gardent leur Opus d’origine (ou le M4A quand l’Opus est dans Formats à éviter) sans conversion, et le format de téléchargement ci-dessus ne s’applique plus qu’aux autres sources. Désactivé : les morceaux YouTube sont convertis dans le format de téléchargement.',
@@ -4039,6 +4097,7 @@ export default {
       "Cela ne supprime que le fichier image enregistré — rien d'autre n'est affecté.",
   },
   videos: {
+    live: 'Live',
     watch: 'Regarder {name}',
     watchedShare: 'Vu',
     listen: 'Écouter le titre',

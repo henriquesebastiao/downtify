@@ -6,7 +6,9 @@
 // memory guard's say, apart from the pause: `careful` runs fewer
 // downloads at once, `hold` starts none until memory drops. `holds`
 // names what else holds normal downloads (`companion`: the Spotify
-// companion is down and set to pause them).
+// companion is down and set to pause them). `youtubeHold` says YouTube
+// downloads wait for the cookies (signed out) and how many songs are
+// parked behind it.
 import { computed, reactive, ref } from 'vue'
 
 import API from '/src/model/api'
@@ -19,6 +21,7 @@ const status = reactive({
   memory: 'normal',
   holds: [],
   userPaused: false,
+  youtubeHold: { held: false, checking: false, parked: 0 },
 })
 const busy = ref(false)
 
@@ -26,6 +29,17 @@ export function holdsFrom(data) {
   const raw = data?.holds
   if (!Array.isArray(raw)) return []
   return raw.filter((name) => typeof name === 'string' && name)
+}
+
+/** `{held, parked}` from a queue state answer (missing = not held). */
+export function youtubeHoldFrom(data) {
+  const raw = data?.youtube_hold
+  return {
+    held: Boolean(raw?.held),
+    // Held only until the cookies' first check: nothing to say yet.
+    checking: Boolean(raw?.checking),
+    parked: Math.max(0, Number(raw?.parked) || 0),
+  }
 }
 
 function apply(data) {
@@ -42,6 +56,7 @@ function apply(data) {
   // tell it apart, and nothing but it paused there.
   status.userPaused =
     'user_paused' in data ? Boolean(data.user_paused) : status.paused
+  status.youtubeHold = youtubeHoldFrom(data)
 }
 
 export async function refreshQueueState() {
@@ -80,6 +95,8 @@ export function useQueuePause() {
     // The Spotify companion is down and holds normal downloads.
     companion: computed(() => status.holds.includes('companion')),
     userPaused: computed(() => status.userPaused),
+    // YouTube downloads wait for the cookies (not a pause).
+    youtubeHold: computed(() => status.youtubeHold),
     pause: () => change(API.pauseQueue),
     resume: () => change(API.resumeQueue),
     refresh: refreshQueueState,

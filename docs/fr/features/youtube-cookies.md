@@ -77,3 +77,14 @@ Downtify ne peut pas se connecter à Google à votre place. Google bloque les co
 ::: warning Traitez le fichier comme un mot de passe
 Un `cookies.txt` contient des jetons de session actifs de votre compte Google. Quiconque peut le lire peut agir en votre nom sur YouTube. Downtify le stocke avec des permissions réservées au propriétaire là où le système de fichiers le permet, et n’expose jamais son contenu via l’API — seulement s’il y en a un de configuré, sa taille et la date de son dernier changement. Utilisez un compte Google jetable si vous préférez ne pas risquer le principal.
 :::
+
+## Pendant qu’ils sont déconnectés
+
+Sans session valide, YouTube ne fournit que la version censurée d’un morceau explicite, gros mots bipés ou coupés. Tant que la vérification des cookies indique *Signed out* (ou *No account*), Downtify retient donc les téléchargements YouTube au lieu d’enregistrer ces versions :
+
+- Les morceaux qui ont besoin de YouTube Music ou de YouTube **attendent** dans la file. Ils libèrent leur place de téléchargement, si bien que slskd, Deemix et SoundCloud continuent avec le reste.
+- Un morceau en attente n’est pas un échec : il n’apparaît ni dans l’onglet Failed ni dans la liste Still missing, et une surveillance le retente simplement à sa prochaine vérification.
+- La page Queue indique combien de morceaux attendent, et la notification **YouTube cookies** signale quand les téléchargements YouTube s’arrêtent et quand ils reprennent.
+- Dès que les cookies refonctionnent (nouvel envoi, ou la vérification voit une session connectée), les morceaux en attente se téléchargent d’eux-mêmes.
+
+Une vérification échouée (pas de réseau) ne retient rien, et sans fichier de cookies YouTube est utilisé comme avant. Désactivez-le dans **Settings → Audio sources → Pause YouTube downloads while signed out**.

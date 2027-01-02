@@ -38,7 +38,7 @@ A track counts as behind when:
 
 Measuring reads each whole file, so a large library takes a while. A song the player's **Volume normalization** has already measured, and that hasn't changed since, isn't measured again: that measurement is used. A silent file is left as it is and isn't measured again until **Don't check a track again for** has passed; a file FFmpeg can't read shows as _Failed_. MP3, FLAC, Ogg, Opus and M4A files get the tags; other formats are left out. Writing the tags changes the file, so the next **Analyze library** measures it again for the player.
 
-**Music videos for older songs** is a run of its own too, in two steps: **Look up music videos (downloads nothing)** looks for a music video for every song without one and lists what it finds, then **Choose videos** or **Download all** saves the ones you want next to their songs. The download pauses itself, and says why, when free space falls below the limit of the download queue or when YouTube refuses. The Music Videos page describes it under _For songs already in the library_.
+**Music videos for older songs** is a run of its own too, in two steps: **Look up music videos (downloads nothing)** looks for a music video for every song without one and lists what it finds, then **Choose videos** or **Download all** saves the ones you want next to their songs. **Check saved videos** reads the YouTube titles of the videos already saved and lists the ones that are a playthrough or only the song's audio, to remove, replace or keep. The download pauses itself, and says why, when free space falls below the limit of the download queue or when YouTube refuses. The Music Videos page describes it under _For songs already in the library_.
 
 ## Options
 
@@ -98,7 +98,7 @@ For files Deezer can't place, [Identify songs by sound](acoustid.md) asks Acoust
 
 ## While it runs
 
-The progress panel shows tracks done out of the queue, an approximate data figure (`8.4 GB of 51.3 GB`) and how many were upgraded, had nothing to do, or failed. When the run looks for lyrics, a line below counts the tracks that got lyrics, the ones no provider had lyrics for, and the ones that failed. Each track shows what it is doing — _Matching_, _Looking for artwork_, _Looking for lyrics_, _Measuring loudness_, _Looking for a music video_, _Downloading the music video_, _Writing the file_ — and ends with what changed, e.g. `artwork 1200px (itunes)`.
+The progress panel shows tracks done out of the queue, an approximate data figure (`8.4 GB of 51.3 GB`) and how many were upgraded, had nothing to do, or failed. When the run looks for lyrics, a line below counts the tracks that got lyrics, the ones no provider had lyrics for, and the ones that failed. Each track shows what it is doing — _Matching_, _Looking for artwork_, _Looking for lyrics_, _Measuring loudness_, _Looking for a music video_, _Downloading the music video_, _Reading the video’s title_, _Writing the file_ — and ends with what changed, e.g. `artwork 1200px (itunes)`.
 
 **Pause** stops after the track in flight and keeps the queue. A music video run can pause itself the same way; the reason is shown above the progress panel, and **Resume** continues it. **Stop** drops the rest of it; tracks already upgraded stay upgraded. You can leave the page — the run keeps going, and any other open tab follows along.
 

@@ -598,6 +598,8 @@ export default {
     yourLibrary: 'Deine Bibliothek',
     openLibrary: 'Bibliothek öffnen',
     size: 'Speicherplatz',
+    musicVideos: 'Musikvideos',
+    musicVideosSize: 'Speicherplatz der Musikvideos',
     jumpBackIn: 'Weiterhören',
     recentlyAdded: 'Kürzlich hinzugefügt',
     playlists: 'Deine Playlists',
@@ -917,6 +919,14 @@ export default {
     },
     pausedTitle: 'Downloads pausiert',
     pausedBody: 'Bis zum Fortsetzen startet kein neuer Download.',
+    youtubeHoldTitle: 'YouTube-Downloads pausiert: Cookies abgemeldet',
+    youtubeHoldBody:
+      'Songs, die YouTube brauchen, warten, statt eine bereinigte Version zu laden. Andere Quellen laden weiter. Lade eine neue cookies.txt hoch, um fortzufahren.',
+    youtubeHoldCount: {
+      one: '{count} Song wartet auf YouTube.',
+      other: '{count} Songs warten auf YouTube.',
+    },
+    youtubeHoldOpen: 'YouTube-Cookies öffnen',
     memoryHoldTitle: 'Wartet auf Speicher',
     memoryHoldBody:
       'Der Arbeitsspeicher ist fast voll, daher starten keine neuen Downloads. Laufende Downloads werden fertig, und die Warteschlange läuft von selbst weiter, sobald der Speicher sinkt.',
@@ -1236,6 +1246,8 @@ export default {
     videoDialogTitle: 'Gefundene Musikvideos',
     videoDialogHint:
       'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird nur einmal geladen.',
+    videoDialogHintEach:
+      'Nichts davon wurde bisher heruntergeladen. Hake die Songs an, deren Video du möchtest; jedes wird neben seinem Song gespeichert. Ein Video, das für mehrere Songs gefunden wurde, wird laut Einstellungen für jeden Song einzeln geladen.',
     videoFilter: 'Nach Song, Künstler oder Video filtern',
     videoSelectAll: 'Alle auswählen ({count})',
     videoSelected: 'Ausgewählt: {count}',
@@ -1267,8 +1279,34 @@ export default {
     videoLyric: 'Lyric-Video',
     videoArtistsNote:
       'Gesucht wird nur für Songs der Künstler, die unter Einstellungen → Downloads und Dateien → Musikvideos stehen.',
+    music_video_check: 'Gespeicherte Musikvideos prüfen',
+    music_video_checkHint:
+      'Liest den YouTube-Titel jedes gespeicherten Musikvideos und listet die, die nicht das Musikvideo des Songs sind. Es wird nichts heruntergeladen.',
+    videoCheckButton: 'Gespeicherte Videos prüfen',
+    videoFlaggedButton: 'Gespeicherte Videos ansehen ({count})',
+    videoCheckHint:
+      'Ein Video, das gespeichert wurde, bevor Playthroughs und „Official Audio“-Uploads unterschieden wurden, kann so eines sein. „Gespeicherte Videos prüfen“ liest den Titel jedes gespeicherten Videos auf YouTube, listet diese und kennzeichnet Live-Videos. Es wird nichts heruntergeladen.',
+    videoCheckNote:
+      'Hier wird nichts heruntergeladen oder geändert: Die Prüfung liest nur den Titel jedes gespeicherten Videos auf YouTube. Was mit den gelisteten passiert, entscheidest du danach.',
+    videoCheckWorking: 'Gespeicherte Musikvideos werden geprüft',
+    videoCheckPaused: 'Prüfung pausiert',
+    videoCheckDone: 'Prüfung abgeschlossen',
+    videoCheckCancelled: 'Prüfung gestoppt',
+    videoCheckChecked: 'Geprüft',
+    videoCheckSkipped: 'Nicht geprüft',
+    videoFlaggedTitle: 'Gespeicherte Videos zum Ansehen',
+    videoFlaggedHint:
+      'Laut seinem Titel auf YouTube ist keines davon das Musikvideo des Songs. Entferne es, entferne es und suche ein anderes, oder behalte es, wie es ist.',
+    videoFlaggedOther: 'Playthrough o. Ä.',
+    videoFlaggedAudio: 'Nur Audio',
+    videoFlaggedNone: 'Nichts zum Ansehen.',
+    videoKeep: 'Behalten',
+    videoRemove: 'Video entfernen',
+    videoLookAgain: 'Anderes suchen ({count})',
+    videoLive: 'Live',
     stageVideoLookup: 'Musikvideo wird gesucht',
     stageVideoDownload: 'Musikvideo wird heruntergeladen',
+    stageVideoCheck: 'Titel des Videos wird gelesen',
     loadFailed: 'Bibliotheksverbesserung konnte nicht geladen werden',
   },
   stats: {
@@ -1384,6 +1422,7 @@ export default {
     adminOnlyHint: 'Frag einen Admin dieses Servers nach den Speicherzahlen.',
     loadFailed: 'Die Speicherzahlen konnten nicht geladen werden.',
     tileLibrary: 'Bibliothek',
+    tileMusicVideos: 'Musikvideos',
     tileAdded: {
       one: 'Am letzten Tag hinzugefügt',
       other: 'In {count} Tagen hinzugefügt',
@@ -1489,6 +1528,7 @@ export default {
     },
     kind: {
       audio: 'Songs',
+      music_videos: 'Musikvideos',
       podcasts: 'Podcasts',
       lyrics: 'Songtexte',
       images: 'Bilder',
@@ -1567,6 +1607,13 @@ export default {
     partial:
       'Einige Ausgaben konnten nicht gelesen werden. Versuche es später erneut, um alle zu sehen.',
     inLibrary: 'In deiner Bibliothek',
+    otherVersion: '{have} statt {listed}: andere Version in deiner Bibliothek',
+    otherVersionCount: {
+      one: '{count} in anderer Version',
+      other: '{count} in anderer Version',
+    },
+    otherVersionHint:
+      'Andere Version: Der Titel ist auf diesem Album an seiner Titelnummer, aber mit anderer Länge (oft der Ton des Musikvideos). Er ist nicht angehakt, weil ein Download neben dieser Datei landen würde. Ein Admin kann stattdessen das Audio der Datei ersetzen.',
     download: {
       one: '{count} Titel herunterladen',
       other: '{count} Titel herunterladen',
@@ -2581,6 +2628,11 @@ export default {
     musicVideoQualityHint:
       'Wie hoch das Bild eines gespeicherten Videos sein darf. Bis 1080p ist es H.264, das jeder Player zeigt. Höhere Bilder sind VP9 oder AV1, die nicht jeder Player zeigt, in mehrfach größeren Dateien. Schon gespeicherte Videos bleiben, wie sie sind.',
     musicVideoQualityBest: 'Beste verfügbare',
+    musicVideoShared: 'Gleiches Video für mehrere Songs',
+    musicVideoSharedHint:
+      'Single, Album und Compilation haben oft dasselbe Musikvideo. Hardlinks: Es wird einmal geladen, die anderen Songs bekommen dieselbe Datei unter ihrem eigenen Namen, ohne zusätzlichen Speicherplatz (wo kein Link möglich ist, wird kopiert). Für jeden Song: Jeder Song lädt seine eigene Kopie.',
+    musicVideoSharedLink: 'Einmal laden, Hardlinks für die anderen',
+    musicVideoSharedDownload: 'Für jeden Song einzeln laden',
     musicVideoLyric: 'Auch Lyric-Videos',
     musicVideoLyricHint:
       'Hat ein Song kein Musikvideo, wird stattdessen sein Lyric-Video gespeichert. Aus: nur Musikvideos. Uploads, die nur ein Bild zum Song zeigen („Official Audio“, Visualizer), werden nie gespeichert.',
@@ -2807,6 +2859,9 @@ export default {
     youtubeInfoKeepLabel: 'Stattdessen das Original (Opus) behalten',
     youtubeInfoKeep:
       'Prüfe, ob jede App, jeder Player und jeder Lautsprecher, die du nutzt, Opus abspielen kann. Sonos-Lautsprecher können Opus-Dateien überhaupt nicht abspielen. Navidrome und Player-Apps können beim Streamen unterwegs umwandeln, aber das ist eine weitere verlustbehaftete Umwandlung und kann zu Wiedergabeaussetzern führen.',
+    youtubePauseSignedOut: 'YouTube-Downloads pausieren, wenn abgemeldet',
+    youtubePauseSignedOutHint:
+      'Solange die YouTube-Cookies abgemeldet sind, warten Songs, die YouTube brauchen, statt die bereinigte Version mit herausgeschnittenen Schimpfwörtern zu laden. slskd und andere Quellen laden weiter, und die wartenden Songs werden von selbst geladen, sobald die Cookies wieder funktionieren.',
     keepYoutubeOriginal: 'Originalton von YouTube behalten',
     keepYoutubeOriginalHint:
       'An: YouTube-Songs behalten ihr eigenes Opus (oder M4A, wenn Opus unter „Zu vermeidende Formate“ steht) ohne Umwandlung, und das Download-Format oben gilt dann nur für andere Quellen. Aus: YouTube-Songs werden ins Download-Format umgewandelt.',
@@ -4056,6 +4111,7 @@ export default {
       'Dadurch wird nur die gespeicherte Bilddatei entfernt - alles andere bleibt unverändert.',
   },
   videos: {
+    live: 'Live',
     watch: '{name} ansehen',
     watchedShare: 'Angesehen',
     listen: 'Titel anhören',

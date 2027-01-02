@@ -573,6 +573,8 @@ export default {
     yourLibrary: '내 라이브러리',
     openLibrary: '라이브러리 열기',
     size: '디스크 사용량',
+    musicVideos: '뮤직비디오',
+    musicVideosSize: '뮤직비디오 디스크 사용량',
     jumpBackIn: '다시 이어서 듣기',
     recentlyAdded: '최근 추가된 항목',
     playlists: '내 재생목록',
@@ -883,6 +885,14 @@ export default {
     },
     pausedTitle: '다운로드 일시 중지됨',
     pausedBody: '재개할 때까지 새 다운로드가 시작되지 않습니다.',
+    youtubeHoldTitle: 'YouTube 다운로드 일시 중지됨: 쿠키 로그아웃',
+    youtubeHoldBody:
+      'YouTube가 필요한 곡은 클린 버전을 받는 대신 기다립니다. 다른 소스는 계속 다운로드합니다. 계속하려면 새 cookies.txt를 올리세요.',
+    youtubeHoldCount: {
+      one: '{count}곡이 YouTube를 기다리고 있습니다.',
+      other: '{count}곡이 YouTube를 기다리고 있습니다.',
+    },
+    youtubeHoldOpen: 'YouTube 쿠키 열기',
     memoryHoldTitle: '메모리를 기다리는 중',
     memoryHoldBody:
       '메모리가 거의 찼기 때문에 새 다운로드를 시작하지 않아요. 진행 중인 다운로드는 끝까지 하고, 메모리가 줄면 대기열이 저절로 이어져요.',
@@ -1198,6 +1208,8 @@ export default {
     videoDialogTitle: '찾은 뮤직비디오',
     videoDialogHint:
       '아직 아무것도 다운로드하지 않았습니다. 뮤직비디오를 받을 노래를 선택하세요. 각 뮤직비디오는 해당 노래 옆에 저장됩니다. 여러 노래에서 찾은 뮤직비디오는 한 번만 다운로드됩니다.',
+    videoDialogHintEach:
+      '아직 아무것도 다운로드하지 않았습니다. 뮤직비디오를 받을 노래를 선택하세요. 각 뮤직비디오는 해당 노래 옆에 저장됩니다. 여러 노래에서 찾은 뮤직비디오는 설정에 따라 노래마다 따로 다운로드됩니다.',
     videoFilter: '노래, 아티스트 또는 뮤직비디오로 필터',
     videoSelectAll: '모두 선택 ({count})',
     videoSelected: '선택됨: {count}',
@@ -1229,8 +1241,34 @@ export default {
     videoLyric: '가사 비디오',
     videoArtistsNote:
       '설정 → 다운로드 및 파일 → 뮤직비디오에 지정한 아티스트의 곡만 조회합니다.',
+    music_video_check: '저장된 뮤직비디오 확인',
+    music_video_checkHint:
+      '저장된 각 뮤직비디오의 YouTube 제목을 읽고 노래의 뮤직비디오가 아닌 것을 목록으로 보여 줍니다. 아무것도 다운로드하지 않습니다.',
+    videoCheckButton: '저장된 비디오 확인',
+    videoFlaggedButton: '확인할 저장된 비디오 ({count})',
+    videoCheckHint:
+      '플레이스루와 “official audio” 업로드를 구별하기 전에 저장된 비디오가 그런 것일 수 있습니다. “저장된 비디오 확인”은 저장된 각 비디오의 YouTube 제목을 읽어 해당 비디오를 목록으로 보여 주고 라이브 비디오를 표시합니다. 아무것도 다운로드하지 않습니다.',
+    videoCheckNote:
+      '여기서는 아무것도 다운로드하거나 변경하지 않습니다. 확인은 저장된 각 비디오의 YouTube 제목만 읽습니다. 목록에 나온 비디오를 어떻게 할지는 그 뒤에 정합니다.',
+    videoCheckWorking: '저장된 뮤직비디오 확인 중',
+    videoCheckPaused: '확인 일시 중지됨',
+    videoCheckDone: '확인 완료',
+    videoCheckCancelled: '확인 중지됨',
+    videoCheckChecked: '확인함',
+    videoCheckSkipped: '확인 안 함',
+    videoFlaggedTitle: '확인할 저장된 비디오',
+    videoFlaggedHint:
+      'YouTube 제목으로 보면 이 중 어느 것도 노래의 뮤직비디오가 아닙니다. 삭제하거나, 삭제하고 다른 비디오를 찾거나, 그대로 두세요.',
+    videoFlaggedOther: '플레이스루 등',
+    videoFlaggedAudio: '오디오만',
+    videoFlaggedNone: '확인할 항목이 없습니다.',
+    videoKeep: '유지',
+    videoRemove: '비디오 삭제',
+    videoLookAgain: '다른 비디오 찾기 ({count})',
+    videoLive: '라이브',
     stageVideoLookup: '뮤직비디오 검색 중',
     stageVideoDownload: '뮤직비디오 다운로드 중',
+    stageVideoCheck: '비디오 제목을 읽는 중',
     loadFailed: '라이브러리 업그레이드 정보를 불러오지 못했습니다',
   },
   stats: {
@@ -1340,6 +1378,7 @@ export default {
     adminOnlyHint: '이 서버의 관리자에게 저장 공간 수치를 요청하세요.',
     loadFailed: '저장 공간 수치를 불러오지 못했습니다.',
     tileLibrary: '라이브러리',
+    tileMusicVideos: '뮤직비디오',
     tileAdded: {
       one: '최근 하루 동안 추가됨',
       other: '{count}일 동안 추가됨',
@@ -1442,6 +1481,7 @@ export default {
     },
     kind: {
       audio: '곡',
+      music_videos: '뮤직비디오',
       podcasts: '팟캐스트',
       lyrics: '가사',
       images: '이미지',
@@ -1520,6 +1560,13 @@ export default {
     partial:
       '일부 에디션을 읽지 못했습니다. 모두 보려면 나중에 다시 시도하세요.',
     inLibrary: '라이브러리에 있음',
+    otherVersion: '{listed} 대신 {have}: 라이브러리에 다른 버전이 있음',
+    otherVersionCount: {
+      one: '{count}곡은 다른 버전',
+      other: '{count}곡은 다른 버전',
+    },
+    otherVersionHint:
+      '다른 버전: 이 곡은 이 앨범의 해당 트랙 번호에 있지만 길이가 다릅니다(뮤직비디오 음원인 경우가 많습니다). 다운로드하면 이 파일 옆에 추가되므로 선택되어 있지 않습니다. 대신 관리자가 파일의 음원을 교체할 수 있습니다.',
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:
@@ -2490,6 +2537,11 @@ export default {
     musicVideoQualityHint:
       '저장되는 비디오 화면의 최대 높이입니다. 1080p까지는 모든 플레이어가 재생하는 H.264입니다. 그보다 높은 화면은 VP9 또는 AV1이며, 일부 플레이어에서는 재생되지 않고 파일도 몇 배 더 큽니다. 이미 저장된 비디오는 그대로 둡니다.',
     musicVideoQualityBest: '가능한 최고 화질',
+    musicVideoShared: '여러 노래에 같은 뮤직비디오',
+    musicVideoSharedHint:
+      '싱글, 앨범, 컴필레이션은 같은 뮤직비디오를 공유하는 경우가 많습니다. 하드 링크: 한 번만 다운로드하고 나머지 노래는 같은 파일을 자기 이름으로 받으며 추가 공간을 쓰지 않습니다(링크할 수 없는 곳에서는 복사합니다). 노래마다: 각 노래가 자기 사본을 다운로드합니다.',
+    musicVideoSharedLink: '한 번 다운로드하고 나머지는 하드 링크',
+    musicVideoSharedDownload: '노래마다 다운로드',
     musicVideoLyric: '가사 비디오도 포함',
     musicVideoLyricHint:
       '곡에 뮤직비디오가 없으면 대신 가사 비디오를 저장합니다. 끔: 뮤직비디오만. 곡에 이미지 하나만 보여 주는 업로드(“Official Audio”, 비주얼라이저)는 저장하지 않습니다.',
@@ -2710,6 +2762,9 @@ export default {
     youtubeInfoKeepLabel: '대신 원본(Opus) 유지하기',
     youtubeInfoKeep:
       '사용하는 모든 앱, 플레이어, 스피커가 Opus를 재생할 수 있는지 확인하세요. Sonos 스피커는 Opus 파일을 전혀 재생할 수 없습니다. Navidrome과 플레이어 앱은 캐스팅 시 즉석에서 변환할 수 있지만, 이는 또 한 번의 손실 변환이며 재생 끊김을 일으킬 수 있습니다.',
+    youtubePauseSignedOut: '로그아웃 상태일 때 YouTube 다운로드 일시 중지',
+    youtubePauseSignedOutHint:
+      'YouTube 쿠키가 로그아웃된 동안에는 YouTube가 필요한 곡이 욕설이 잘린 클린 버전을 받는 대신 기다립니다. slskd와 다른 소스는 계속 다운로드하며, 쿠키가 다시 작동하면 기다리던 곡이 자동으로 다운로드됩니다.',
     keepYoutubeOriginal: 'YouTube 원본 오디오 유지',
     keepYoutubeOriginalHint:
       '켜면: YouTube 곡은 변환 없이 고유의 Opus(Opus가 피할 포맷에 있으면 M4A)를 유지하며, 위의 다운로드 포맷은 다른 소스에만 적용됩니다. 끄면: YouTube 곡이 다운로드 포맷으로 변환됩니다.',
@@ -3927,6 +3982,7 @@ export default {
       '저장된 이미지 파일만 삭제되며 다른 데이터에는 영향을 주지 않습니다.',
   },
   videos: {
+    live: '라이브',
     watch: '{name} 보기',
     watchedShare: '시청함',
     listen: '노래 듣기',

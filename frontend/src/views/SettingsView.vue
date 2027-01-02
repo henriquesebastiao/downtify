@@ -359,6 +359,15 @@
             <SettingGroup :title="t('settings.youtubeTitle')">
               <YtdlpCard />
               <CookiesCard />
+              <SettingRow
+                :label="t('settings.youtubePauseSignedOut')"
+                :description="t('settings.youtubePauseSignedOutHint')"
+              >
+                <UiSwitch
+                  v-model="s.youtube_pause_when_signed_out"
+                  :aria-label="t('settings.youtubePauseSignedOut')"
+                />
+              </SettingRow>
             </SettingGroup>
           </template>
 
@@ -819,8 +828,18 @@
                   :label="t('settings.musicVideoQuality')"
                 />
               </SettingRow>
-              <!-- These two also steer the lookup for older songs
+              <!-- These three also steer the music videos for older songs
                    (Maintenance), so they show with the switch off too. -->
+              <SettingRow
+                :label="t('settings.musicVideoShared')"
+                :description="t('settings.musicVideoSharedHint')"
+              >
+                <UiSelect
+                  v-model="s.music_video_shared"
+                  :options="musicVideoSharedOptions"
+                  :label="t('settings.musicVideoShared')"
+                />
+              </SettingRow>
               <SettingRow
                 :label="t('settings.musicVideoLyric')"
                 :description="t('settings.musicVideoLyricHint')"
@@ -1702,6 +1721,12 @@ const musicVideoQualityOptions = computed(() => [
   { value: '1440', label: '1440p' },
   { value: '2160', label: '4K' },
   { value: 'best', label: t('settings.musicVideoQualityBest') },
+])
+// "Same video for several songs": one download and hard links, or a
+// download for each song.
+const musicVideoSharedOptions = computed(() => [
+  { value: 'link', label: t('settings.musicVideoSharedLink') },
+  { value: 'download', label: t('settings.musicVideoSharedDownload') },
 ])
 // slskd / Deemix alone: a song they don't have fails (issue #471).
 const onlyOwnServers = computed(() =>

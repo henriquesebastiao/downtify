@@ -77,3 +77,14 @@ Downtify sizin yerinize Google'a giriş yapamaz. Google betikle ve headless tara
 ::: warning Dosyaya bir parola gibi davranın
 Bir `cookies.txt`, Google hesabınızın canlı oturum belirteçlerini içerir. Onu okuyabilen herkes YouTube’da sizin adınıza hareket edebilir. Downtify onu dosya sisteminin desteklediği yerde yalnızca sahibine açık izinlerle saklar ve içeriğini API üzerinden asla göstermez — yalnızca yapılandırılmış olup olmadığını, boyutunu ve ne zaman değiştiğini. Ana hesabınızı riske atmak istemiyorsanız tek kullanımlık bir Google hesabı kullanın.
 :::
+
+## Oturum kapalıyken
+
+Geçerli bir oturum olmadan YouTube, küfürlü bir şarkının yalnızca temiz sürümünü verir; küfürler bip sesiyle örtülür ya da sessize alınır. Bu yüzden çerez denetimi *Signed out* (veya *No account*) dediği sürece Downtify bu sürümleri kaydetmek yerine YouTube indirmelerini bekletir:
+
+- YouTube Music veya YouTube gerektiren şarkılar kuyrukta **bekler**. İndirme yuvalarını boşaltırlar; böylece slskd, Deemix ve SoundCloud geri kalanını indirmeye devam eder.
+- Bekleyen şarkı bir hata değildir: Failed sekmesinde ve Still missing listesinde görünmez, bir izleme onu bir sonraki denetimde yeniden dener.
+- Queue sayfası kaç şarkının beklediğini gösterir; **YouTube cookies** bildirimi YouTube indirmelerinin ne zaman durduğunu ve ne zaman sürdüğünü bildirir.
+- Çerezler yeniden çalışınca (yeni bir yükleme ya da denetim oturum açık bir oturum görünce) bekleyen şarkılar kendiliğinden iner.
+
+Başarısız bir denetim (ağ yok) hiçbir şeyi bekletmez; çerez dosyası yoksa YouTube eskisi gibi kullanılır. **Settings → Audio sources → Pause YouTube downloads while signed out** ile kapatabilirsiniz.

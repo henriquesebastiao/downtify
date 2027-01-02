@@ -112,6 +112,17 @@ describe('library usage', () => {
     ).toEqual(['audio', 'lyrics'])
   })
 
+  it('lists the music videos of a folder as their own kind', () => {
+    expect(
+      folderKinds({
+        kinds: {
+          audio: { files: 2, bytes: 200 },
+          music_videos: { files: 1, bytes: 400 },
+        },
+      }).map((kind) => kind.id)
+    ).toEqual(['music_videos', 'audio'])
+  })
+
   it('adds up what could be cleaned, the scan once it is in', () => {
     const report = {
       duplicates: { files: 2, bytes: 20 },

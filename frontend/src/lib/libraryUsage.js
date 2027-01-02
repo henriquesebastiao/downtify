@@ -14,6 +14,7 @@ export const CLEANUP_KEYS = ['duplicates', 'working', 'leftovers', 'orphans']
 /** Every kind of file a folder scan sorts into, as the page lists them. */
 export const FOLDER_KINDS = [
   'audio',
+  'music_videos',
   'podcasts',
   'lyrics',
   'images',

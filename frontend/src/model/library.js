@@ -40,6 +40,8 @@ const summary = shallowRef({
   albumCount: 0,
   artistCount: 0,
   size: 0,
+  musicVideoCount: 0,
+  musicVideoBytes: 0,
   recentAlbums: [],
 })
 
@@ -83,6 +85,8 @@ const totalSize = computed(() =>
     ? tracks.value.reduce((sum, track) => sum + track.size, 0)
     : summary.value.size
 )
+const musicVideoCount = computed(() => summary.value.musicVideoCount)
+const musicVideoBytes = computed(() => summary.value.musicVideoBytes)
 const trackCount = computed(() =>
   tracksComplete.value ? tracks.value.length : summary.value.trackCount
 )
@@ -176,6 +180,9 @@ function applySummary(data) {
     albumCount: Number(payload.album_count) || 0,
     artistCount: Number(payload.artist_count) || 0,
     size: Number(payload.size) || 0,
+    // Each file once, however many songs share it (a hard link).
+    musicVideoCount: Number(payload.music_video_count) || 0,
+    musicVideoBytes: Number(payload.music_video_bytes) || 0,
     recentAlbums: (payload.recent_albums || []).map(albumFromSummary),
   }
 }
@@ -522,6 +529,8 @@ export function useLibrary() {
     batches,
     tracksByFile,
     totalSize,
+    musicVideoCount,
+    musicVideoBytes,
     trackCount,
     albumCount,
     artistCount,

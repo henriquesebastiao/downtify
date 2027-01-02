@@ -165,6 +165,7 @@ async def upload_cookies_endpoint(request: Request) -> dict[str, Any]:
         raise HTTPException(
             status_code=500, detail=f'Could not save the file: {exc}'
         ) from exc
+    download_service.check_youtube_hold()
     # Tell the settings page right away whether the new jar is signed in,
     # instead of waiting for the next keep-alive run.
     app_state.spawn_task(
@@ -202,6 +203,7 @@ async def delete_cookies_endpoint() -> dict[str, Any]:
         raise HTTPException(
             status_code=500, detail=f'Could not delete the file: {exc}'
         ) from exc
+    download_service.check_youtube_hold()
     return {**store.status(), 'deleted': deleted}
 
 
@@ -329,6 +331,7 @@ async def update_settings_endpoint(
                 'write_replaygain',
                 'verify_downloaded_audio',
                 'keep_youtube_original',
+                'youtube_pause_when_signed_out',
                 'artist_watch_deezer',
                 'artist_watch_musicbrainz',
                 'artist_watch_complete_albums',
@@ -386,6 +389,8 @@ async def update_settings_endpoint(
                 state.settings[key] = music_video.clean_format(raw_value)
             elif key == 'music_video_quality':
                 state.settings[key] = music_video.clean_quality(raw_value)
+            elif key == 'music_video_shared':
+                state.settings[key] = music_video.clean_shared(raw_value)
             elif key == 'lyrics_lrc_dir':
                 state.settings[key] = str(raw_value or '').strip()
             else:
@@ -402,6 +407,8 @@ async def update_settings_endpoint(
                 download_service.start_retry_waits_over(
                     'the audio sources changed'
                 )
+        if 'youtube_pause_when_signed_out' in payload:
+            download_service.check_youtube_hold()
         if 'format' in payload:
             # The Downloads format can't be one to avoid.
             state.settings['avoid_formats'] = normalize_formats(

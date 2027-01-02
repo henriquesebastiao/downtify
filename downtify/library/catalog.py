@@ -1042,8 +1042,14 @@ def library_home_summary(
     *,
     recent_albums: int = 12,
     allowed_keys: Optional[Collection[str]] = None,
+    music_videos: Optional[
+        Callable[[Optional[set[str]]], dict[str, int]]
+    ] = None,
 ) -> dict[str, Any]:
-    """Counts and a short recent-album shelf for the Home page."""
+    """Counts and a short recent-album shelf for the Home page.
+
+    *music_videos* counts the saved music videos of the songs it is
+    given (``None``: every song) as ``{files, songs, bytes}``."""
 
     entries = listing_for_request(ctx, allowed_keys=allowed_keys)
     albums = _group_albums(entries)
@@ -1054,10 +1060,21 @@ def library_home_summary(
     recent = sorted(albums.values(), key=lambda row: -int(row['added']))[
         :recent_albums
     ]
+    videos: dict[str, int] = {}
+    if music_videos is not None:
+        # Only the videos of the songs this request may see.
+        videos = music_videos(
+            None
+            if allowed_keys is None
+            else {str(entry.get('file') or '') for entry in entries}
+        )
     return {
         'track_count': len(entries),
         'album_count': len(albums),
         'artist_count': len(artists),
         'size': total_size,
+        'music_video_count': int(videos.get('files', 0)),
+        'music_video_songs': int(videos.get('songs', 0)),
+        'music_video_bytes': int(videos.get('bytes', 0)),
         'recent_albums': recent,
     }

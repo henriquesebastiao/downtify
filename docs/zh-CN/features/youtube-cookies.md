@@ -77,3 +77,14 @@ Downtify 无法替你登录 Google。Google 会拦截脚本和无头浏览器的
 ::: warning 请像保护密码一样保护此文件
 `cookies.txt` 包含 Google 账户的有效会话令牌。任何能读取该文件的人都可以在 YouTube 上冒充你。在文件系统支持的情况下，Downtify 会使用仅所有者可读的权限保存文件，并且绝不会通过 API 暴露其内容，只会提供是否已配置、文件大小和修改时间等信息。如果不想让主账户承担风险，可使用专门的 Google 账户。
 :::
+
+## Cookie 登录失效期间
+
+没有有效会话时，YouTube 只提供含脏话歌曲的干净版，脏话会被哔声或静音盖掉。所以只要 Cookie 检查显示 *Signed out*（或 *No account*），Downtify 就会暂缓 YouTube 下载，而不是保存这类版本：
+
+- 需要 YouTube Music 或 YouTube 的歌曲会在队列里**等待**。它们会让出下载名额，slskd、Deemix 和 SoundCloud 继续下载其余歌曲。
+- 等待中的歌曲不算失败：不会出现在 Failed 标签页和 Still missing 列表里，监控会在下次检查时再试。
+- Queue 页面会显示有多少首歌曲在等待，**YouTube cookies** 通知会告诉你 YouTube 下载何时暂停、何时恢复。
+- Cookie 恢复后（重新上传，或检查看到已登录的会话），等待中的歌曲会自动下载。
+
+检查本身失败（没有网络）不会暂缓任何下载；没有 Cookie 文件时，YouTube 照常使用。可在 **Settings → Audio sources → Pause YouTube downloads while signed out** 关闭。

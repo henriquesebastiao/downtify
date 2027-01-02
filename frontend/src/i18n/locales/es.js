@@ -590,6 +590,8 @@ export default {
     yourLibrary: 'Tu biblioteca',
     openLibrary: 'Abrir biblioteca',
     size: 'En disco',
+    musicVideos: 'Videoclips',
+    musicVideosSize: 'Videoclips en disco',
     jumpBackIn: 'Sigue escuchando',
     recentlyAdded: 'Añadido recientemente',
     playlists: 'Tus playlists',
@@ -896,6 +898,14 @@ export default {
     },
     pausedTitle: 'Descargas en pausa',
     pausedBody: 'No se iniciará ninguna descarga nueva hasta que la reanudes.',
+    youtubeHoldTitle: 'Descargas de YouTube en pausa: cookies sin sesión',
+    youtubeHoldBody:
+      'Las canciones que necesitan YouTube esperan en lugar de descargar una versión limpia. Las demás fuentes siguen descargando. Sube un cookies.txt nuevo para continuar.',
+    youtubeHoldCount: {
+      one: '{count} canción espera a YouTube.',
+      other: '{count} canciones esperan a YouTube.',
+    },
+    youtubeHoldOpen: 'Abrir cookies de YouTube',
     memoryHoldTitle: 'Esperando memoria',
     memoryHoldBody:
       'La memoria está casi llena, así que no empiezan descargas nuevas. Las que ya están en curso terminan, y la cola sigue sola cuando baja la memoria.',
@@ -1216,6 +1226,8 @@ export default {
     videoDialogTitle: 'Videoclips encontrados',
     videoDialogHint:
       'Nada de esto se ha descargado todavía. Marca las canciones cuyo videoclip quieres; cada uno se guarda junto a su canción. Un videoclip encontrado para varias canciones se descarga una sola vez.',
+    videoDialogHintEach:
+      'Nada de esto se ha descargado todavía. Marca las canciones cuyo videoclip quieres; cada uno se guarda junto a su canción. Un videoclip encontrado para varias canciones se descarga para cada una, según los ajustes.',
     videoFilter: 'Filtrar por canción, artista o videoclip',
     videoSelectAll: 'Seleccionar todos ({count})',
     videoSelected: 'Seleccionados: {count}',
@@ -1247,8 +1259,34 @@ export default {
     videoLyric: 'Vídeo con letra',
     videoArtistsNote:
       'Solo se buscan canciones de los artistas indicados en Ajustes → Descargas y archivos → Videoclips.',
+    music_video_check: 'Revisar videoclips guardados',
+    music_video_checkHint:
+      'Lee el título en YouTube de cada videoclip guardado y enumera los que no son el videoclip de la canción. No se descarga nada.',
+    videoCheckButton: 'Revisar vídeos guardados',
+    videoFlaggedButton: 'Vídeos guardados por revisar ({count})',
+    videoCheckHint:
+      'Un vídeo guardado antes de que se distinguieran los playthroughs y los «official audio» puede ser uno de ellos. «Revisar vídeos guardados» lee el título de cada vídeo guardado en YouTube, los enumera y marca los que son en directo. No se descarga nada.',
+    videoCheckNote:
+      'Aquí no se descarga ni se cambia nada: la revisión solo lee el título de cada vídeo guardado en YouTube. Después decides qué pasa con los que enumera.',
+    videoCheckWorking: 'Revisando videoclips guardados',
+    videoCheckPaused: 'Revisión en pausa',
+    videoCheckDone: 'Revisión terminada',
+    videoCheckCancelled: 'Revisión detenida',
+    videoCheckChecked: 'Revisado',
+    videoCheckSkipped: 'Sin revisar',
+    videoFlaggedTitle: 'Vídeos guardados por revisar',
+    videoFlaggedHint:
+      'Según su título en YouTube, ninguno de estos es el videoclip de la canción. Quítalo, quítalo y busca otro, o consérvalo tal como está.',
+    videoFlaggedOther: 'Playthrough o similar',
+    videoFlaggedAudio: 'Solo audio',
+    videoFlaggedNone: 'Nada que revisar.',
+    videoKeep: 'Conservar',
+    videoRemove: 'Quitar vídeo',
+    videoLookAgain: 'Buscar otro ({count})',
+    videoLive: 'En directo',
     stageVideoLookup: 'Buscando videoclip',
     stageVideoDownload: 'Descargando el videoclip',
+    stageVideoCheck: 'Leyendo el título del vídeo',
     loadFailed: 'No se pudo cargar la mejora de la biblioteca',
   },
   stats: {
@@ -1362,6 +1400,7 @@ export default {
       'Pide las cifras de almacenamiento a un administrador de este servidor.',
     loadFailed: 'No se pudieron cargar las cifras de almacenamiento.',
     tileLibrary: 'Biblioteca',
+    tileMusicVideos: 'Videoclips',
     tileAdded: {
       one: 'Añadido en el último día',
       other: 'Añadido en {count} días',
@@ -1467,6 +1506,7 @@ export default {
     },
     kind: {
       audio: 'Canciones',
+      music_videos: 'Videoclips',
       podcasts: 'Podcasts',
       lyrics: 'Letras',
       images: 'Imágenes',
@@ -1546,6 +1586,13 @@ export default {
     partial:
       'No se pudieron leer algunas ediciones. Vuelve a intentarlo más tarde para verlas todas.',
     inLibrary: 'En tu biblioteca',
+    otherVersion: '{have} en lugar de {listed}: otra versión en tu biblioteca',
+    otherVersionCount: {
+      one: '{count} en otra versión',
+      other: '{count} en otra versión',
+    },
+    otherVersionHint:
+      'Otra versión: la canción está en este álbum en su número de pista, con otra duración (a menudo el audio del videoclip). No está marcada porque una descarga quedaría junto a ese archivo. Un administrador puede reemplazar el audio del archivo en su lugar.',
     download: {
       one: 'Descargar {count} canción',
       other: 'Descargar {count} canciones',
@@ -2551,6 +2598,11 @@ export default {
     musicVideoQualityHint:
       'La altura máxima de la imagen de un vídeo guardado. Hasta 1080p es H.264, que todos los reproductores muestran. Las imágenes más altas son VP9 o AV1, que no todos los reproductores muestran, en archivos varias veces más grandes. Los vídeos ya guardados se quedan como están.',
     musicVideoQualityBest: 'La mejor disponible',
+    musicVideoShared: 'Mismo videoclip para varias canciones',
+    musicVideoSharedHint:
+      'Un sencillo, su álbum y un recopilatorio suelen compartir el mismo videoclip. Enlaces duros: se descarga una vez y las demás canciones reciben el mismo archivo con su propio nombre, sin ocupar más espacio (donde no se puede enlazar, se copia). Para cada canción: cada canción descarga su propia copia.',
+    musicVideoSharedLink: 'Descargar una vez, enlaces duros para las demás',
+    musicVideoSharedDownload: 'Descargar para cada canción',
     musicVideoLyric: 'También vídeos con letra',
     musicVideoLyricHint:
       'Si una canción no tiene videoclip, se guarda en su lugar su vídeo con letra. Desactivado: solo videoclips. Las subidas que solo muestran una imagen con la canción («Official Audio», un visualizador) no se guardan nunca.',
@@ -2774,6 +2826,10 @@ export default {
     youtubeInfoKeepLabel: 'Conservar en cambio el original (Opus)',
     youtubeInfoKeep:
       'Comprueba que todas las apps, reproductores y altavoces que usas pueden reproducir Opus. Los altavoces Sonos no pueden reproducir archivos Opus en absoluto. Navidrome y las apps de reproducción pueden convertir al vuelo al transmitir, pero es otra conversión con pérdida y puede causar fallos de reproducción.',
+    youtubePauseSignedOut:
+      'Pausar las descargas de YouTube sin sesión iniciada',
+    youtubePauseSignedOutHint:
+      'Mientras las cookies de YouTube no tengan la sesión iniciada, las canciones que necesitan YouTube esperan en lugar de descargar la versión limpia con las palabrotas cortadas. slskd y las demás fuentes siguen descargando, y las canciones en espera se descargan solas cuando las cookies vuelven a funcionar.',
     keepYoutubeOriginal: 'Conservar el audio original de YouTube',
     keepYoutubeOriginalHint:
       'Activado: las canciones de YouTube conservan su propio Opus (o M4A si Opus está en Formatos a evitar) sin conversión, y el formato de descarga de arriba solo se aplica a otras fuentes. Desactivado: las canciones de YouTube se convierten al formato de descarga.',
@@ -4009,6 +4065,7 @@ export default {
       'Esto solo elimina el archivo de imagen guardado — nada más se ve afectado.',
   },
   videos: {
+    live: 'En directo',
     watch: 'Ver {name}',
     watchedShare: 'Visto',
     listen: 'Escuchar la canción',

@@ -91,6 +91,14 @@
                   total: counts.total,
                 })
               }}
+              <template v-if="counts.otherVersion">
+                ·
+                {{
+                  t('completeAlbum.otherVersionCount', {
+                    count: counts.otherVersion,
+                  })
+                }}
+              </template>
             </p>
           </div>
         </div>
@@ -113,6 +121,13 @@
         </p>
         <p v-if="result.partial" class="text-[12px] text-pretty text-faint">
           {{ t('completeAlbum.partial') }}
+        </p>
+        <!-- Songs the album has at their place, in another length. -->
+        <p
+          v-if="counts.otherVersion"
+          class="text-[12px] text-pretty text-muted"
+        >
+          {{ t('completeAlbum.otherVersionHint') }}
         </p>
 
         <ol class="-mx-2 flex flex-col" :aria-label="candidate.title">
@@ -165,10 +180,25 @@
               >
                 {{ row.track.name }}
               </p>
-              <p class="truncate text-[12px] text-faint">
+              <p
+                v-if="row.note"
+                class="truncate text-[12px] text-warn"
+                :title="row.note"
+              >
+                {{ row.note }}
+              </p>
+              <p v-else class="truncate text-[12px] text-faint">
                 {{ (row.track.artists || []).join(', ') }}
               </p>
             </div>
+            <!-- The way to the album's own version (admins). -->
+            <UiIconButton
+              v-if="row.replaceable"
+              icon="retry"
+              size="sm"
+              :label="t('replace.menu')"
+              @click="replace(row)"
+            />
             <span
               class="tabular hidden w-12 shrink-0 text-right text-[13px] sm:block"
               :class="row.track.owned ? 'text-faint' : 'text-muted'"
@@ -181,7 +211,7 @@
     </Transition>
 
     <template #footer>
-      <template v-if="state === 'missing'">
+      <template v-if="state === 'missing' && (counts.missing || songs.length)">
         <UiButton variant="ghost" @click="emit('close')">
           {{ t('common.cancel') }}
         </UiButton>
@@ -205,19 +235,24 @@
 <script setup>
 // Complete album (issue #724): the songs a library album is missing, from
 // the edition that holds most of what the library has on it. Nothing is
-// downloaded until "Download N songs" - see lib/albumCompletion.js.
-import { computed, ref, watch } from 'vue'
+// downloaded until "Download N songs" - see lib/albumCompletion.js. A song
+// the album has in another version is not ticked: it says so, and admins
+// get Replace audio for the file that holds it.
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../ui/AppIcon.vue'
 import CoverArt from '../ui/CoverArt.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiEmpty from '../ui/UiEmpty.vue'
+import UiIconButton from '../ui/UiIconButton.vue'
 import UiModal from '../ui/UiModal.vue'
 import UiSelect from '../ui/UiSelect.vue'
 import UiSkeleton from '../ui/UiSkeleton.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
 import API from '/src/model/api'
+import { useAuth } from '/src/model/auth'
 import { useDownloadManager } from '/src/model/download'
+import { useReplaceAudio } from '/src/model/replaceAudio'
 import { useUi } from '/src/model/ui'
 import {
   completionSongs,
@@ -225,9 +260,12 @@ import {
   editionCounts,
   editionOptions,
   missingKeys,
+  otherVersionNote,
+  otherVersionTrack,
   trackKey,
 } from '/src/lib/albumCompletion'
 import { formatDuration } from '/src/lib/format'
+import { canReplace } from '/src/lib/replaceAudio'
 import { useI18n } from '/src/i18n'
 
 const props = defineProps({
@@ -240,7 +278,9 @@ const emit = defineEmits(['close', 'queued'])
 
 const { t } = useI18n()
 const router = useRouter()
+const auth = useAuth()
 const dm = useDownloadManager()
+const replaceAudio = useReplaceAudio()
 const ui = useUi()
 
 const result = ref(null)
@@ -272,10 +312,15 @@ const sourceName = computed(() =>
 const rows = computed(() =>
   (candidate.value?.tracks || []).map((track, index) => {
     const key = trackKey(track, index)
+    // The library file that is this song in another version, if any.
+    const other = otherVersionTrack(track)
     return {
       key,
       index,
       track,
+      other,
+      note: otherVersionNote(track, t),
+      replaceable: auth.isAdmin.value && canReplace(other),
       checked: !track.owned && selected.value.has(key),
     }
   })
@@ -324,6 +369,14 @@ function toggle(key) {
   if (next.has(key)) next.delete(key)
   else next.add(key)
   selected.value = next
+}
+
+// Replace audio works on the library file; this dialog steps aside for it
+// first, so the two never hold the page (and the focus) at once.
+async function replace(row) {
+  emit('close')
+  await nextTick()
+  replaceAudio.open(row.other)
 }
 
 function searchYouTube() {

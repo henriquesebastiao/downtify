@@ -189,25 +189,36 @@ def _log_failed_deletes(
         )
 
 
-def _delete_music_video(
-    store: Any, file_key: str, ctx: LibraryContext
-) -> None:
-    """Take a deleted song's music video with it (best effort)."""
+def remove_music_video(store: Any, file_key: str, ctx: LibraryContext) -> bool:
+    """Take the song *file_key*'s music video away: its row, and its
+    file (best effort; another song's hard link to it stays). Whether
+    the song had one."""
 
     try:
         video = store.forget(file_key)
     except Exception:
         logger.opt(exception=True).debug('No music video row for {}', file_key)
-        return
-    full = resolve_library_video(video, ctx) if video else None
+        return False
+    if video is None:
+        return False
+    full = resolve_library_video(video, ctx)
     if full is None:
-        return
+        return True
     try:
         full.unlink()
     except OSError as exc:
-        logger.warning('Library delete: could not unlink {}: {}', full, exc)
-        return
-    logger.info('Library delete: removed its music video {}', video)
+        logger.warning('Music video: could not unlink {}: {}', full, exc)
+        return True
+    logger.info('Music video removed: {}', video)
+    return True
+
+
+def _delete_music_video(
+    store: Any, file_key: str, ctx: LibraryContext
+) -> None:
+    """Take a deleted song's music video with it (best effort)."""
+
+    remove_music_video(store, file_key, ctx)
 
 
 def delete_library_file(
