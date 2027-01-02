@@ -820,6 +820,39 @@ export default {
       other: 'Impossible de vérifier {count} suivis',
     },
   },
+  slskdMessages: {
+    title: 'Messages de Soulseek',
+    hint: 'Des personnes à qui Downtify a demandé un fichier et qui vous ont écrit. Certaines ne vous laissent télécharger qu’après une réponse de votre part.',
+    waiting: '{count} en attente',
+    askedFor: 'Demandé : {songs}',
+    placeholder: 'Écrivez votre réponse',
+    replyTo: 'Répondre à {name}',
+    send: 'Envoyer',
+    you: 'Vous',
+    notSent: 'slskd ne l’a pas envoyé. Votre texte est toujours là.',
+    sent: 'Envoyé',
+    sentRetried: 'Envoyé. Titres en échec réessayés : {count}',
+    answered: 'Répondus ({count})',
+  },
+  slskdUnreliable: {
+    title: 'Utilisateurs Soulseek peu fiables',
+    hint: 'Ils ont fait attendre un téléchargement : pendant un temps, ils sont sollicités en dernier, après ceux qui ont un fichier tout aussi bon. Ils ne sont jamais bloqués. Effacez quelqu’un pour qu’il reparte de zéro dès maintenant.',
+    empty: 'Personne n’est sollicité en dernier pour le moment.',
+    loadFailed: 'Impossible de charger la liste.',
+    clearFailed: 'Impossible d’effacer. Réessayez.',
+    stalls: {
+      one: 'Bloqué une fois',
+      other: 'Bloqué {count} fois',
+    },
+    last: 'la dernière {when}',
+    until: 'Sollicité en dernier jusqu’au {when}',
+    clear: 'Effacer',
+    clearUser: 'Effacer {name}',
+    clearAll: 'Tout effacer',
+    clearAllTitle: 'Effacer tout le monde ?',
+    clearAllBody:
+      'Tous ceux qui ont fait attendre un téléchargement repartent de zéro et sont de nouveau sollicités comme les autres.',
+  },
   slskdMisses: {
     title: "Pourquoi slskd n'a pas servi",
     hint: "Les chansons qu'une autre source a téléchargées, ou introuvables, quand slskd n'avait rien. Cliquez sur une raison pour des exemples et ce qu'il faut changer.",
@@ -3757,6 +3790,11 @@ export default {
     unsaved: 'Modifications non enregistrées',
     event_slskd_outage:
       'slskd hors de Soulseek : téléchargements en pause ou repris',
+    event_slskd_message: 'Un utilisateur de Soulseek attend votre réponse',
+    address: 'Adresse de Downtify',
+    addressHint:
+      'L’adresse où vous ouvrez Downtify dans un navigateur. Les messages de Soulseek renvoient alors à la page où y répondre.',
+    useAddress: 'Utiliser cette adresse',
     event_ytdlp:
       'yt-dlp : téléchargements YouTube en échec ou rétablis, mis à jour, nouvelle version sortie',
     event_youtube_cookies: 'Cookies YouTube déconnectés, ou connexion demandée',

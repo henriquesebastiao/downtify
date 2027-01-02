@@ -298,6 +298,7 @@
                     :aria-label="t('settings.slskdKeepCover')"
                   />
                 </SettingRow>
+                <SlskdUnreliable />
               </template>
             </SettingGroup>
 
@@ -1599,6 +1600,7 @@ import SettingGroup from '/src/components/settings/SettingGroup.vue'
 import CoverUpgradePanel from '/src/components/covers/CoverUpgradePanel.vue'
 import SettingRow from '/src/components/settings/SettingRow.vue'
 import SlskdQualityLadder from '/src/components/settings/SlskdQualityLadder.vue'
+import SlskdUnreliable from '/src/components/settings/SlskdUnreliable.vue'
 import YoutubeQualityInfo from '/src/components/settings/YoutubeQualityInfo.vue'
 import SourceOrder from '/src/components/settings/SourceOrder.vue'
 import { onlyOwnServers as onlyOwnServersEnabled } from '/src/lib/providerOrder'

@@ -1095,6 +1095,10 @@ RULES: list[tuple[frozenset[str], re.Pattern[str], str]] = [
         (_ALL, r'^/api/ytdlp(/check|/repair|/use|/restart)?$', ADMIN),
         # Why downloads didn't come from slskd (downtify/sources/slskd_misses.py).
         (_ALL, r'^/api/slskd/misses$', ADMIN),
+        # Soulseek users waiting for a reply (downtify/web/routes/slskd_messages.py).
+        (_ALL, r'^/api/slskd/messages$', ADMIN),
+        # Soulseek users asked last (downtify/sources/slskd_peers.py).
+        (_ALL, r'^/api/slskd/unreliable(/.*)?$', ADMIN),
         (_ALL, r'^/api/proxy/test$', ADMIN),
         (_ALL, r'^/api/similar/test$', ADMIN),
         (_READ, r'^/api/library/summary$', CLIENT),

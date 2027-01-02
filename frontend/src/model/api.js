@@ -139,8 +139,31 @@ function getSlskdMisses() {
   return API.get('/api/slskd/misses')
 }
 
+// Soulseek users who wrote after Downtify asked them for a file (admins).
+function getSlskdMessages() {
+  return API.get('/api/slskd/messages')
+}
+
+function replySlskdMessage(username, text) {
+  return API.post('/api/slskd/messages', { username, text })
+}
+
 function resetSlskdMisses() {
   return API.delete('/api/slskd/misses')
+}
+
+// The Soulseek users asked last for now (admins), and a fresh start for one
+// or all of them.
+function getSlskdUnreliable() {
+  return API.get('/api/slskd/unreliable')
+}
+
+function clearSlskdUnreliable(username) {
+  return API.delete(`/api/slskd/unreliable/${encodeURIComponent(username)}`)
+}
+
+function clearAllSlskdUnreliable() {
+  return API.delete('/api/slskd/unreliable')
 }
 
 // Songs that failed and haven't come in since: the Queue's "Still
@@ -1761,7 +1784,12 @@ function editMetadata(trackIds, changes, revisions) {
 export default {
   getStillMissing,
   getSlskdMisses,
+  getSlskdMessages,
+  replySlskdMessage,
   resetSlskdMisses,
+  getSlskdUnreliable,
+  clearSlskdUnreliable,
+  clearAllSlskdUnreliable,
   metadataLibrary,
   editMetadata,
   trashCapabilities,

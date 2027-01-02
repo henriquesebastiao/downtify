@@ -800,6 +800,39 @@ export default {
       other: '{count} takip kontrol edilemedi',
     },
   },
+  slskdMessages: {
+    title: 'Soulseek mesajları',
+    hint: 'Downtify’ın dosya istediği ve sana yazan kişiler. Bazıları ancak sen kendin yanıtladıktan sonra indirmene izin verir.',
+    waiting: '{count} bekliyor',
+    askedFor: 'İstenen: {songs}',
+    placeholder: 'Yanıtını yaz',
+    replyTo: '{name} kişisine yanıt ver',
+    send: 'Gönder',
+    you: 'Sen',
+    notSent: 'slskd göndermedi. Metnin hâlâ burada.',
+    sent: 'Gönderildi',
+    sentRetried: 'Gönderildi. Yeniden denenen başarısız şarkılar: {count}',
+    answered: 'Yanıtlananlar ({count})',
+  },
+  slskdUnreliable: {
+    title: 'Güvenilmez Soulseek kullanıcıları',
+    hint: 'Bir indirmeyi beklettiler; bu yüzden bir süre, aynı derecede iyi dosyası olan diğerlerinden sonra, en son onlara sorulur. Asla engellenmezler. Birinin hemen yeniden başlaması için onu temizle.',
+    empty: 'Şu anda en sona bırakılan kimse yok.',
+    loadFailed: 'Liste yüklenemedi.',
+    clearFailed: 'Temizlenemedi. Tekrar dene.',
+    stalls: {
+      one: '{count} kez takıldı',
+      other: '{count} kez takıldı',
+    },
+    last: 'en son {when}',
+    until: 'Şu zamana kadar en son sorulur: {when}',
+    clear: 'Temizle',
+    clearUser: 'Temizle: {name}',
+    clearAll: 'Tümünü temizle',
+    clearAllTitle: 'Tümü temizlensin mi?',
+    clearAllBody:
+      'Bir indirmeyi bekleten herkes yeniden başlar ve onlara yine herkes gibi sorulur.',
+  },
   slskdMisses: {
     title: 'slskd neden kullanılmadı',
     hint: 'slskd’de bulunmadığı için başka bir kaynağın indirdiği veya hiç bulunamayan şarkılar. Örnekler ve neyi değiştireceğin için bir nedene tıkla.',
@@ -3669,6 +3702,11 @@ export default {
     unsaved: 'Kaydedilmemiş değişiklikler',
     event_slskd_outage:
       'slskd Soulseek dışında: indirmeler duraklatıldı ya da sürdürüldü',
+    event_slskd_message: 'Bir Soulseek kullanıcısı yanıtını bekliyor',
+    address: 'Downtify adresi',
+    addressHint:
+      'Downtify’ı tarayıcıda açtığın adres. Soulseek mesajları böylece yanıtladığın sayfaya bağlantı verir.',
+    useAddress: 'Bu adresi kullan',
     event_ytdlp:
       'yt-dlp: YouTube indirmeleri başarısız ya da yeniden çalışıyor, güncellendi, yeni sürüm çıktı',
     event_youtube_cookies:

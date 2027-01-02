@@ -1056,3 +1056,84 @@ def test_maintenance_tasks_says_which_sources_failed(monkeypatch):
     assert list(tasks) == []
     # By task kind: the replacements are Low bitrate tasks.
     assert tasks.failed_kinds == {'doctor', 'low_bitrate'}
+
+
+# ── Soulseek messages ───────────────────────────────────────────────────
+
+
+def _sent(cfg, *events, **kwargs):
+    d = _dispatcher(cfg, [])
+    rec = Recorder()
+    for title, text in events:
+        d.emit('slskd_message', title, text, **kwargs)
+
+    async def go():
+        async with rec.client() as client:
+            await d.tick(client, flush=True)
+
+    _run(go())
+    return rec.bodies()
+
+
+def _ntfy(**settings):
+    return notifications.effective({
+        'enabled': True,
+        'channels': {'ntfy': {'enabled': True, 'topic': 'me'}},
+        **settings,
+    })
+
+
+def test_slskd_message_is_on_by_default_also_for_old_channels():
+    old = [e for e in notifications.EVENTS if e != 'slskd_message']
+    cfg = _cfg(events=['download_failed'], known_events=old)
+    assert cfg['channels']['discord']['events'] == [
+        'download_failed',
+        'slskd_message',
+    ]
+
+
+def test_long_message_is_kept_whole():
+    text = 'word ' * 180 + 'end'
+    (body,) = _sent(_cfg(), ('BadDaddy', text), limit=3500)
+    embed = body['embeds'][0]
+    assert embed['title'] == 'Soulseek message: BadDaddy'
+    assert embed['description'] == text
+    (body,) = _sent(_cfg(), ('BadDaddy', text))
+    assert len(body['embeds'][0]['description']) == 300
+
+
+def test_each_person_gets_their_own_message():
+    bodies = _sent(_ntfy(), ('a', 'x' * 900), ('b', 'y' * 900), limit=3500)
+    assert [b['title'][-1] for b in bodies] == ['a', 'b']
+    assert [len(b['message']) for b in bodies] == [900, 900]
+
+
+def test_message_text_is_literal_on_discord():
+    text = '[free](http://evil.example) @everyone **b** `c`\n# d'
+    (body,) = _sent(_cfg(), ('a_b_', text))
+    embed = body['embeds'][0]
+    assert embed['title'] == r'Soulseek message: a\_b\_'
+    assert embed['description'] == (
+        r'\[free\]\(http\://evil.example\) \@everyone \*\*b\*\* \`c\`'
+        '\n' + r'\# d'
+    )
+    (body,) = _sent(_ntfy(), ('a_b_', text))
+    assert body['message'] == text
+
+
+def test_link_only_with_an_address():
+    link = 'https://music.example/downtify/queue#slskd-messages'
+    address = ' https://music.example/downtify/ '
+    (body,) = _sent(_ntfy(address=address), ('a', 'hi'))
+    assert body['message'] == f'hi\n{link}'
+    cfg = notifications.merge_update(_cfg(), {'address': address})
+    (body,) = _sent(cfg, ('a', 'hi'))
+    assert body['embeds'][0]['url'] == link
+    assert body['embeds'][0]['description'] == 'hi'
+    (body,) = _sent(_cfg(), ('a', 'hi'))
+    assert 'url' not in body['embeds'][0]
+
+
+@pytest.mark.parametrize('bad', ['javascript:alert(1)', 'music.example', 7])
+def test_bad_address_is_dropped(bad):
+    assert not notifications.effective({'address': bad})['address']

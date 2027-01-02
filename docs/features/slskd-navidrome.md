@@ -61,6 +61,10 @@ Editing any field clears the last result, since it no longer describes what is i
 
 Downtify searches slskd with the track's title and artist and ranks the results by how well the file name and duration match the track. Which of the matching files it may pick, and in what order, is set by the [quality ladder](#the-quality-ladder). It tries up to **Candidate attempts** files (5 by default) in each step, one after another. When a transfer finishes, Downtify checks the file's tags and duration against the track before keeping it. A file whose name or folder names another version of the song — a mix, edit, dub, VIP, mashup, demo, session or acoustic version such as `(Josh Harris Mix)` or `(Radio Edit)` — is skipped unless the track's own title, album or artist has that word; `(Original Mix)`, `(Album Version)`, remasters and edition folders such as `Hot Fuss (Deluxe Version)` are kept.
 
+Someone who just kept a transfer queued or stalled is asked after the others who have an equally good file. Nobody is skipped for it: if they alone have the song, or have the better file, they are asked as always. One such time counts for half an hour, a second separate one for three hours, and only someone who keeps doing it goes last for a day. A file that arrives from them, a week without trouble or your reply to their message clears it. A restart does not.
+
+**Unreliable Soulseek users**, at the end of the slskd group in the settings, lists who is asked last right now: how often they stalled, when they last did, and until when they are asked last. Several songs stuck within the same hour count as one time. **Clear** gives one person a fresh start, and **Clear all** everyone: their count starts over, and the files of theirs that just failed are tried again at once instead of an hour or a day later. That helps when someone only looked unreliable, for example because they hold downloads until you have written to them on Soulseek. Nobody on the list is blocked. The list is kept in `slskd_peers.json` in the data folder; deleting that file while Downtify is stopped empties it.
+
 If nothing acceptable turns up, the transfer doesn't finish within its step's time limit, or it sits queued on the remote peer without progress for longer than **Queued timeout**, Downtify moves on to the next audio source.
 
 **Polling and resource use.**
@@ -139,6 +143,16 @@ Before searching, Downtify asks slskd whether it is logged in to Soulseek. If it
 **Pause downloads when slskd is down** (Settings → Audio sources → slskd, `25` by default) stops that run. After that many songs in a row that slskd could not search for (off the network, unreachable, or refusing searches), Downtify [pauses the download queue](download-queue.md#pausing-and-resuming) and tells the [notification](notifications.md) channels. Songs slskd searched for but didn't find don't count, and any song slskd searches for starts the count over.
 
 While the queue is paused this way, Downtify asks slskd every minute and resumes the queue once slskd is logged in again, with a second message. Pressing **Resume downloads** (or **Pause downloads**) yourself takes over: Downtify stops waiting for slskd. After a restart the queue stays paused until you resume it. `0` turns this off.
+
+### When a Soulseek user wants a reply first
+
+Some Soulseek users let nobody download before a person answered them, for example by typing a word in the chat. Until someone does, their files never arrive. Once a minute, Downtify looks in slskd at the chats with the people it asked for a file, and only those:
+
+- Admins get a [notification](notifications.md) with the message and the songs asked for, and **Queue** lists it with a box for your reply. You can also answer in slskd.
+- Until then, other people with the song are asked first. Nobody is blocked.
+- After your reply, Downtify tries that person's files and the songs that failed again. If they repeat the same message, your reply did not work, and you are told again.
+
+**Downtify never answers for you.** These messages ask for a person, so every reply is what you typed.
 
 ### Leave files in place
 

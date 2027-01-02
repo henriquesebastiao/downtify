@@ -801,6 +801,39 @@ export default {
       other: 'Não foi possível verificar {count} monitoramentos',
     },
   },
+  slskdMessages: {
+    title: 'Mensagens do Soulseek',
+    hint: 'Pessoas a quem o Downtify pediu um arquivo e que escreveram para você. Algumas só liberam o download depois que você mesmo responde.',
+    waiting: '{count} aguardando',
+    askedFor: 'Pedido: {songs}',
+    placeholder: 'Digite sua resposta',
+    replyTo: 'Responder a {name}',
+    send: 'Enviar',
+    you: 'Você',
+    notSent: 'O slskd não enviou. Seu texto continua aqui.',
+    sent: 'Enviado',
+    sentRetried: 'Enviado. Músicas com falha tentadas de novo: {count}',
+    answered: 'Respondidas ({count})',
+  },
+  slskdUnreliable: {
+    title: 'Usuários do Soulseek pouco confiáveis',
+    hint: 'Eles deixaram um download esperando, então por um tempo são consultados por último, depois de outros com um arquivo igualmente bom. Nunca são bloqueados. Limpe alguém para que recomece do zero agora.',
+    empty: 'Ninguém está sendo consultado por último no momento.',
+    loadFailed: 'Não foi possível carregar a lista.',
+    clearFailed: 'Não foi possível limpar. Tente de novo.',
+    stalls: {
+      one: 'Travou uma vez',
+      other: 'Travou {count} vezes',
+    },
+    last: 'a última {when}',
+    until: 'Consultado por último até {when}',
+    clear: 'Limpar',
+    clearUser: 'Limpar {name}',
+    clearAll: 'Limpar todos',
+    clearAllTitle: 'Limpar todos?',
+    clearAllBody:
+      'Todos que deixaram um download esperando recomeçam do zero e voltam a ser consultados como qualquer outro.',
+  },
   slskdMisses: {
     title: 'Por que o slskd não foi usado',
     hint: 'Músicas que outra fonte baixou, ou que não foram encontradas, depois que o slskd não tinha nada. Clique num motivo para ver exemplos e o que mudar.',
@@ -3702,6 +3735,11 @@ export default {
     unsaved: 'Alterações não salvas',
     event_slskd_outage:
       'slskd fora do Soulseek: downloads pausados ou retomados',
+    event_slskd_message: 'Um usuário do Soulseek aguarda sua resposta',
+    address: 'Endereço do Downtify',
+    addressHint:
+      'Onde você abre o Downtify no navegador. As mensagens do Soulseek passam a ter um link para a página onde você responde.',
+    useAddress: 'Usar este endereço',
     event_ytdlp:
       'yt-dlp: downloads do YouTube falhando ou funcionando de novo, atualizado, nova versão disponível',
     event_youtube_cookies: 'Cookies do YouTube sem sessão, ou login pedido',

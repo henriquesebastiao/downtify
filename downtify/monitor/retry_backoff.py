@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import contextlib
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -40,6 +40,9 @@ WAIT_SHARE = 4
 
 #: When the waits last started over (``None``: never).
 _started_over: Optional[datetime] = None
+#: Songs tried on their watch's next check, and since when
+#: (:func:`try_now`).
+_try_now: dict[str, datetime] = {}
 #: Set while a check tries every failing song (**Check now**).
 _every_failure: ContextVar[bool] = ContextVar(
     'retry_every_failure', default=False
@@ -78,6 +81,14 @@ def start_over(now: Optional[datetime] = None) -> datetime:
     moment = now or datetime.now(timezone.utc)
     set_started_over(moment)
     return moment
+
+
+def try_now(track_ids: Iterable[str], now: Optional[datetime] = None) -> None:
+    """The songs *track_ids* don't wait for their next try, until they
+    fail again. Kept in memory."""
+
+    moment = now or datetime.now(timezone.utc)
+    _try_now.update({track_id: moment for track_id in track_ids if track_id})
 
 
 @contextlib.contextmanager
@@ -129,6 +140,12 @@ def waiting(
     out: dict[str, datetime] = {}
     for row in failures:
         track_id = str(row.get('track_id') or '')
+        asked = _try_now.get(track_id)
+        if asked is not None:
+            last = _parse(row.get('last_failed_at'))
+            if last is None or last < asked:
+                continue
+            _try_now.pop(track_id, None)
         when = next_try(
             row.get('first_failed_at'),
             row.get('last_failed_at'),

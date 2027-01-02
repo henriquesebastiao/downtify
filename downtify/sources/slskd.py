@@ -22,11 +22,16 @@ from loguru import logger
 from downtify.downloads.queue import queue_pause
 from downtify.library.metadata import read_audio_metadata
 from downtify.maintenance import slots as maintenance_slots
+from downtify.sources import slskd_contacts
 from downtify.sources.quality_ladder import (
     best_band_seen,
     order_for_step,
     steps,
 )
+from downtify.sources.slskd_peers import also_forget as also_forget_peer
+from downtify.sources.slskd_peers import delivered as peer_delivered
+from downtify.sources.slskd_peers import forget_all as forget_peers
+from downtify.sources.slskd_peers import stalled as peer_stalled
 from downtify.tagging.track_tag_match import (
     MIX_VARIANT_PHRASES,
     MIX_VARIANT_REMOTE_SKIP_KEYWORDS,
@@ -255,7 +260,8 @@ def order_by_past_failures(
     files: list[dict[str, Any]], *, now: Optional[float] = None
 ) -> list[dict[str, Any]]:
     """*files* without the ones that failed recently, with files of peers
-    that said they are overwhelmed moved to the end."""
+    that said they are overwhelmed moved to the end, and after them those
+    of peers who wait for a reply (``downtify/sources/slskd_contacts.py``)."""
 
     kept = [
         row
@@ -268,8 +274,39 @@ def order_by_past_failures(
     ]
     return sorted(
         kept,
-        key=lambda row: _peer_busy(str(row.get('username') or ''), now=now),
+        key=lambda row: (
+            _waits_for_reply(row),
+            _peer_busy(str(row.get('username') or ''), now=now),
+        ),
     )
+
+
+def _waits_for_reply(row: dict[str, Any]) -> bool:
+    return slskd_contacts.contacts.waiting(str(row.get('username') or ''))
+
+
+def _kept_waiting(username: str) -> None:
+    """*username* let a transfer wait too long. Who waits for a reply
+    isn't slow: nothing comes until they get one."""
+
+    if not slskd_contacts.contacts.waiting(username):
+        peer_stalled(username)
+
+
+def _forget_failures_of(username: str) -> bool:
+    """Forget what *username* failed with; whether there was anything."""
+
+    with _FAILED_LOCK:
+        busy = _BUSY_PEERS.pop(username, None) is not None
+        files = [key for key in _FAILED_FILES if key[0] == username]
+        for key in files:
+            del _FAILED_FILES[key]
+    return busy or bool(files)
+
+
+# A user given a fresh start (slskd_peers.forget) is asked again at once,
+# for the files that just failed too.
+also_forget_peer(_forget_failures_of)
 
 
 def forget_failures() -> None:
@@ -278,6 +315,7 @@ def forget_failures() -> None:
     with _FAILED_LOCK:
         _FAILED_FILES.clear()
         _BUSY_PEERS.clear()
+    forget_peers()
 
 
 def _poll_env(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -767,6 +805,54 @@ class SlskdClient:
                         if _paths_match(name, filename):
                             return file_row
         return None
+
+    def conversations(self) -> Optional[list[str]]:
+        """The users slskd has a chat with; ``None`` when slskd doesn't
+        say."""
+
+        try:
+            data = self._request(
+                'GET', '/api/v0/conversations?includeInactive=true'
+            )
+        except Exception:
+            return None
+        if not isinstance(data, list):
+            return None
+        names = [
+            str(row.get('username') or '')
+            for row in data
+            if isinstance(row, dict)
+        ]
+        return [name for name in names if name]
+
+    def messages(self, username: str) -> Optional[list[dict[str, Any]]]:
+        """The chat with *username* (see
+        :func:`downtify.sources.slskd_contacts.parse_messages`); ``None``
+        when it can't be read."""
+
+        name = quote(username, safe='')
+        try:
+            data = self._request(
+                'GET', f'/api/v0/conversations/{name}/messages'
+            )
+        except Exception:
+            return None
+        return data if isinstance(data, list) else None
+
+    def send_message(self, username: str, text: str) -> bool:
+        """Send *username* what an admin typed. The text isn't logged."""
+
+        name = quote(username, safe='')
+        try:
+            self._request(
+                'POST', f'/api/v0/conversations/{name}', json_body=text
+            )
+        except Exception as exc:
+            logger.info(
+                'slskd: message to user={!r} failed err={}', username, exc
+            )
+            return False
+        return True
 
     def remote_download_directories(self) -> list[str]:
         """Best-effort read of slskd's configured download/incomplete dirs."""
@@ -1563,7 +1649,21 @@ def _collect_matching_files(
 def _select_download_candidates(
     ranked: list[dict[str, Any]], settings: dict[str, Any]
 ) -> list[dict[str, Any]]:
-    """Choose candidates by score, or in ordered format tiers when enabled."""
+    """Choose candidates by score, or in ordered format tiers when enabled.
+    Users who wait for a reply only get the places the others leave."""
+
+    waiting = [row for row in ranked if _waits_for_reply(row)]
+    if not waiting:
+        return _select_by_rank(ranked, settings)
+    others = [row for row in ranked if not _waits_for_reply(row)]
+    selected = _select_by_rank(others, settings)
+    left = int(settings.get('download_attempts') or 5) - len(selected)
+    return selected + _select_by_rank(waiting, settings)[: max(0, left)]
+
+
+def _select_by_rank(
+    ranked: list[dict[str, Any]], settings: dict[str, Any]
+) -> list[dict[str, Any]]:
     raw_ext = settings.get('extensions') or ['mp3', 'flac']
     extensions = list(
         dict.fromkeys(
@@ -2136,6 +2236,7 @@ def _wait_for_slskd_file(
             if _disk_complete(found, expected_size):
                 if progress_cb is not None:
                     progress_cb(92.0, 'slskd · downloading', 'slskd')
+                peer_delivered(username)
                 return found
 
         if transfer:
@@ -2160,6 +2261,7 @@ def _wait_for_slskd_file(
                     transferred,
                     transfer.get('state'),
                 )
+                _kept_waiting(username)
                 if on_slow_peer is not None:
                     on_slow_peer()
                 return None
@@ -2171,6 +2273,7 @@ def _wait_for_slskd_file(
                 username,
                 _file_basename(filename)[:120],
             )
+            _kept_waiting(username)
             if on_slow_peer is not None:
                 on_slow_peer()
             return None
@@ -2580,10 +2683,12 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
 
     def pick(which: str) -> list[dict[str, Any]]:
         """Untried files of *which* step from the pool, in ladder order,
-        without slow peers, at most ``download_attempts``."""
+        without slow peers and with users who wait for a reply last, at
+        most ``download_attempts``."""
 
         assert ladder is not None
-        return pool.candidates(ladder, which, avoid)[:attempts]
+        rows = pool.candidates(ladder, which, avoid)
+        return sorted(rows, key=_waits_for_reply)[:attempts]
 
     roots_cache: list[Path] = []
 
@@ -2639,6 +2744,8 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
             filename = str(file_row.get('filename') or '')
             tried.add((username, filename))
             queued_at = time.time()
+            # Before the answer: who refuses may say why in a message.
+            slskd_contacts.contacts.asked(username, song)
             if not client.enqueue_download(file_row):
                 logger.info(
                     'slskd: enqueue failed candidate={}/{} title={!r} '
@@ -2650,7 +2757,6 @@ def download_from_slskd(  # noqa: PLR0914  # search, steps, enqueue, poll, final
                     _file_basename(filename)[:120],
                 )
                 continue
-
             try:
                 queued_size = int(file_row.get('size') or 0)
             except (TypeError, ValueError):

@@ -16,6 +16,7 @@ from downtify.library import catalog_worker
 from downtify.maintenance.focus import KEY
 from downtify.services import downloads as download_service
 from downtify.services import state as app_state
+from downtify.sources import slskd_peers
 from downtify.web import app as web_app
 
 
@@ -167,3 +168,23 @@ raise SystemExit(pytest.main([
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_who_goes_last_on_soulseek_is_known_before_the_monitor_starts(
+    monkeypatch, tmp_path
+):
+    data = _prepare(monkeypatch, tmp_path)
+    slskd_peers.configure(data / slskd_peers.FILE_NAME)
+    slskd_peers.stalled('flaky')
+    slskd_peers.configure(None)
+    observed = []
+
+    async def monitor_probe(*args, **kwargs):
+        observed.append(slskd_peers.goes_last('flaky'))
+        await asyncio.sleep(3600)
+
+    monkeypatch.setattr(web_app, 'monitor_loop', monitor_probe)
+    with TestClient(web_app.build_app()) as client:
+        users = client.get('/api/slskd/unreliable').json()['users']
+        assert [user['username'] for user in users] == ['flaky']
+        assert observed == [True]

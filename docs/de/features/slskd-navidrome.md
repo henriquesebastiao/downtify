@@ -57,6 +57,8 @@ Das Bearbeiten eines Felds löscht das letzte Ergebnis, da es nicht mehr beschre
 
 Downtify durchsucht slskd mit Titel und Künstler des Titels und ordnet die Ergebnisse danach, wie gut Dateiname und Länge zum Titel passen. Welche der passenden Dateien es wählen darf und in welcher Reihenfolge, legt die [Qualitätsleiter](#the-quality-ladder) fest. Es probiert in jedem Schritt bis zu **Kandidatenversuche** Dateien (standardmäßig 5) nacheinander. Wenn eine Übertragung endet, prüft Downtify Tags und Länge der Datei gegen den Titel, bevor es sie behält. Eine Datei, deren Name oder Ordner eine andere Version des Titels nennt – einen Mix, Edit, Dub, VIP, Mashup, eine Demo-, Session- oder Akustikversion wie `(Josh Harris Mix)` oder `(Radio Edit)` –, wird übersprungen, außer der Titel, das Album oder der Künstler des Titels selbst enthält dieses Wort; `(Original Mix)`, `(Album Version)`, Remaster und Editionsordner wie `Hot Fuss (Deluxe Version)` bleiben erhalten.
 
+Wer gerade eine Übertragung in der Warteschlange stehen oder stocken ließ, wird nach den anderen mit einer gleich guten Datei gefragt. Niemand wird deshalb übersprungen: Hat nur diese Person den Titel oder die bessere Datei, wird sie wie immer gefragt. Ein solcher Fall zählt eine halbe Stunde, ein zweiter, getrennter drei Stunden, und nur wer es immer wieder tut, kommt einen Tag lang zuletzt dran. Eine Datei, die von ihr ankommt, eine Woche ohne Probleme oder deine Antwort auf ihre Nachricht löscht das. Ein Neustart nicht.
+
 Findet sich nichts Akzeptables, endet die Übertragung nicht innerhalb des Zeitlimits ihres Schritts, oder sie hängt länger als das **Zeitlimit in Warteschlange** ohne Fortschritt in der Warteschlange des entfernten Peers, geht Downtify zur nächsten Audioquelle über.
 
 ### Die Qualitätsleiter
@@ -122,6 +124,16 @@ Vor der Suche fragt Downtify slskd, ob es bei Soulseek angemeldet ist. Ist es da
 **Downloads pausieren, wenn slskd ausfällt** (Einstellungen → Audioquellen → slskd, standardmäßig `25`) beendet eine solche Reihe. Nach so vielen Titeln in Folge, nach denen slskd nicht suchen konnte (nicht im Netzwerk, nicht erreichbar oder Suchen ablehnend), [pausiert Downtify die Download-Warteschlange](download-queue.md#pausing-and-resuming) und informiert die [Benachrichtigungskanäle](notifications.md). Titel, die slskd gesucht, aber nicht gefunden hat, zählen nicht, und jeder Titel, nach dem slskd sucht, setzt die Zählung zurück.
 
 Solange die Warteschlange so pausiert ist, fragt Downtify slskd jede Minute und setzt die Warteschlange fort, sobald slskd wieder angemeldet ist, mit einer zweiten Nachricht. Drückst du selbst **Downloads fortsetzen** (oder **Downloads pausieren**), übernimmst du: Downtify wartet nicht mehr auf slskd. Nach einem Neustart bleibt die Warteschlange pausiert, bis du sie fortsetzt. `0` schaltet das aus.
+
+### Wenn ein Soulseek-Nutzer zuerst eine Antwort will
+
+Manche Soulseek-Nutzer lassen niemanden herunterladen, bevor ihnen ein Mensch geantwortet hat, zum Beispiel mit einem Wort im Chat. Bis dahin kommen ihre Dateien nie an. Einmal pro Minute sieht Downtify in slskd die Chats mit den Leuten an, die es um eine Datei gebeten hat, und nur diese:
+
+- Admins bekommen eine [Benachrichtigung](notifications.md) mit der Nachricht und den angefragten Songs, und die **Warteschlange** zeigt sie mit einem Feld für deine Antwort. Du kannst auch in slskd antworten.
+- Bis dahin werden zuerst andere Leute gefragt, die den Song haben. Niemand wird blockiert.
+- Nach deiner Antwort versucht Downtify die Dateien dieser Person und die fehlgeschlagenen Songs erneut. Wiederholt sie dieselbe Nachricht, hat deine Antwort nicht funktioniert, und du wirst wieder benachrichtigt.
+
+**Downtify antwortet nie für dich.** Diese Nachrichten fragen nach einem Menschen, deshalb ist jede Antwort das, was du getippt hast.
 
 ### Dateien an Ort und Stelle lassen
 

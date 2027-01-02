@@ -16,6 +16,7 @@ from typing import Any
 
 from loguru import logger
 
+from downtify.sources import slskd_peers
 from downtify.upgrade.audio_formats import format_of_extension
 
 #: Best to worst; ``unknown`` is a file with no usable bitrate.
@@ -295,7 +296,15 @@ def order_for_step(
         b, f = BANDS.index(band), formats.index(fmt)
         key = (f, b, *rank) if ladder['order'] == 'format' else (b, f, *rank)
         keyed.append((key, row))
-    keyed.sort(key=lambda item: item[0])
+    # Of the files equal in band and format, those of users who just kept
+    # a transfer waiting come last (slskd_peers).
+    keyed.sort(
+        key=lambda item: (
+            item[0][:2],
+            slskd_peers.goes_last(str(item[1].get('username') or '')),
+            item[0],
+        )
+    )
     return [row for _, row in keyed]
 
 

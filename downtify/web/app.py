@@ -128,11 +128,11 @@ from downtify.services import batches as batch_jobs
 from downtify.services import downloads as download_service
 from downtify.services import library as library_service
 from downtify.services import likes as like_service
-from downtify.services import ownership
+from downtify.services import ownership, slskd_messages
 from downtify.services import settings as app_settings
 from downtify.services import state as app_state
 from downtify.services import usage as usage_service
-from downtify.sources import providers
+from downtify.sources import providers, slskd_contacts, slskd_peers
 from downtify.sources.slskd_misses import SlskdMisses
 from downtify.sources.ytdlp import health as ytdlp_health
 from downtify.sources.ytdlp import runtime as ytdlp_runtime
@@ -661,12 +661,17 @@ def build_app() -> FastAPI:
         # back (downtify/monitor/reconcile_log.py), kept across
         # restarts. Before the sweep starts, or its first result is lost.
         reconcile_log.configure(paths.DATABASE_DIR / reconcile_log.FILE_NAME)
+        # The Soulseek users who kept transfers waiting, before the first
+        # download asks.
+        slskd_peers.configure(paths.DATABASE_DIR / slskd_peers.FILE_NAME)
         app_state.state.downloader.download_policy = (
             app_state.state.monitor_db.download_policy
         )
         app_state.state.downloader.download_policy_limit = lambda: (
             app_state.state.settings.get('download_retry_budget_minutes', 0)
         )
+        # Whom slskd was asked, and who of them waits for a reply.
+        slskd_contacts.configure(paths.DATABASE_DIR / slskd_contacts.FILE_NAME)
         _open_library_stores(db_path, timings)
         if app_state.state.library_trash is not None:
             app_state.spawn_task(
@@ -733,6 +738,9 @@ def build_app() -> FastAPI:
                 cookie_refresh_loop(app_state.state.cookies_store),
                 name='cookie-refresh-loop',
             )
+        # Soulseek users waiting for a reply before they let Downtify
+        # download (downtify/services/slskd_messages.py).
+        app_state.spawn_task(slskd_messages.run(), name='slskd-messages')
         # Served bytes are counted in memory (an event-loop write per
         # response stalled every request); this saves them.
         app_state.spawn_task(

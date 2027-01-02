@@ -2,6 +2,7 @@
 
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -10,13 +11,14 @@ import pytest
 
 from downtify.downloads import downloader as dl
 from downtify.downloads.downloader import Downloader
-from downtify.sources import slskd
+from downtify.sources import slskd, slskd_contacts
 from downtify.sources.quality_ladder import (
     DEFAULT_LADDER,
     ladder_from_legacy,
     normalize_ladder,
 )
 from downtify.sources.slskd import _select_download_candidates
+from downtify.sources.slskd_contacts import ChatMessage
 from downtify.upgrade import audio_quality
 from downtify.upgrade.audio_quality import AudioQuality
 
@@ -203,6 +205,19 @@ def test_normal_step_picks_high_before_mid_across_formats(run):
     _, enqueued, _ = run([[mp3, m4a]], {'ladder': _ladder()})
     assert enqueued[0]['filename'] == 'b.m4a'
     assert enqueued[1]['filename'] == 'a.mp3'
+
+
+def test_user_waiting_for_a_reply_leaves_room_for_others(run):
+    now = datetime.now(timezone.utc)
+    contacts = slskd_contacts.contacts
+    contacts.asked('big', SONG, now=now)
+    contacts.update('big', [ChatMessage(now, False, 'a human?')], now)
+    rows = [_row(f'big{n}', 320, user='big') for n in range(3)]
+    rows.append(_row('other', 320, user='other'))
+    _result, enqueued, _searches = run(
+        [rows], {'ladder': _ladder(), 'download_attempts': 2}
+    )
+    assert enqueued[0]['username'] == 'other'
 
 
 def test_no_ladder_key_uses_legacy_picker(run):

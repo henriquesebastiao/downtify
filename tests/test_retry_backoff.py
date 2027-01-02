@@ -31,8 +31,9 @@ NOW = datetime(2026, 11, 27, 12, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
-def _never_started_over():
+def _never_started_over(monkeypatch):
     retry_backoff.set_started_over(None)
+    monkeypatch.setattr(retry_backoff, '_try_now', {})
     yield
     retry_backoff.set_started_over(None)
 
@@ -257,3 +258,32 @@ def test_other_audio_sources_start_the_waits_over(tmp_path, monkeypatch):
 
     assert retry_backoff.started_over() is not None
     assert store.state_value('retry_started_over') is not None
+
+
+def test_try_now_ends_with_the_next_failure():
+    row = {
+        'track_id': 'a',
+        'first_failed_at': (NOW - timedelta(days=4)).isoformat(),
+        'last_failed_at': (NOW - timedelta(minutes=5)).isoformat(),
+    }
+    retry_backoff.try_now(['a', ''], now=NOW)
+    assert retry_backoff.waiting([row], NOW) == {}
+    row['last_failed_at'] = (NOW + timedelta(minutes=5)).isoformat()
+    later = NOW + timedelta(minutes=6)
+    assert set(retry_backoff.waiting([row], later)) == {'a'}
+
+
+def test_only_the_named_jobs_are_requeued(tmp_path):
+    store = PendingDownloads(tmp_path / 'library.db')
+    for song_id in ('a', 'b'):
+        row = PendingDownload(
+            song_id=song_id,
+            song={'song_id': song_id},
+            options={},
+            user_ids=[],
+        )
+        store.save_failed(row, 'no')
+    assert store.requeue_failed(['a', 'unknown']) == 1
+    assert [row.song_id for row in store.rows()] == ['a']
+    assert [row.song_id for row in store.failed_rows()] == ['b']
+    assert store.requeue_failed([]) == 0

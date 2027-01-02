@@ -57,6 +57,8 @@ Herhangi bir alanı düzenlemek son sonucu temizler, çünkü artık formdakini 
 
 Downtify slskd’de parçanın başlığı ve sanatçısıyla arar ve sonuçları dosya adı ve süresinin parçayla ne kadar uyuştuğuna göre sıralar. Eşleşen dosyalardan hangilerini ve hangi sırayla seçebileceğini [kalite merdiveni](#the-quality-ladder) belirler. Her adımda **Aday denemeleri** kadar dosyayı (varsayılan 5) sırayla dener. Bir aktarım bitince Downtify dosyayı tutmadan önce etiketlerini ve süresini parçayla karşılaştırır. Adı veya klasörü şarkının başka bir sürümünü belirten bir dosya — `(Josh Harris Mix)` ya da `(Radio Edit)` gibi bir mix, edit, dub, VIP, mashup, demo, session veya akustik sürüm — parçanın kendi başlığında, albümünde ya da sanatçısında o kelime yoksa atlanır; `(Original Mix)`, `(Album Version)`, remaster’lar ve `Hot Fuss (Deluxe Version)` gibi baskı klasörleri korunur.
 
+Bir aktarımı az önce kuyrukta bekleten ya da yarıda bırakan kişiye, eşit derecede iyi dosyası olan diğerlerinden sonra sorulur. Kimse bu yüzden atlanmaz: parça yalnızca ondaysa ya da daha iyi dosya ondaysa her zamanki gibi sorulur. Böyle bir olay yarım saat, ayrı bir ikincisi üç saat geçerlidir; yalnızca bunu sürekli yapan kişi bir gün boyunca sona kalır. Ondan gelen bir dosya, sorunsuz geçen bir hafta ya da mesajına verdiğin yanıt bunu siler. Yeniden başlatma silmez.
+
 Kabul edilebilir bir şey bulunmazsa, aktarım kendi adımının zaman sınırı içinde bitmezse ya da uzak kullanıcının kuyruğunda ilerlemeden **Kuyruk zaman aşımı** süresinden uzun beklerse Downtify sıradaki ses kaynağına geçer.
 
 ### Kalite merdiveni
@@ -122,6 +124,16 @@ Aramadan önce Downtify, slskd’ye Soulseek’e giriş yapıp yapmadığını s
 **slskd çalışmadığında indirmeleri duraklat** (Ayarlar → Ses kaynakları → slskd, varsayılan `25`) bu seriyi durdurur. slskd’nin arayamadığı (ağ dışında, ulaşılamaz ya da aramaları reddeden) bu kadar parça art arda gelince Downtify [indirme kuyruğunu duraklatır](download-queue.md#pausing-and-resuming) ve [bildirim](notifications.md) kanallarına haber verir. slskd’nin aradığı ama bulamadığı parçalar sayılmaz ve slskd’nin aradığı herhangi bir parça sayımı sıfırlar.
 
 Kuyruk bu şekilde duraklatılmışken Downtify her dakika slskd’ye sorar ve slskd yeniden giriş yapınca kuyruğu ikinci bir mesajla sürdürür. **İndirmeleri sürdür** (ya da **İndirmeleri duraklat**) düğmesine kendin basarsan kontrol sende olur: Downtify slskd’yi beklemeyi bırakır. Yeniden başlatmadan sonra kuyruk, sen sürdürene kadar duraklatılmış kalır. `0` bunu kapatır.
+
+### Bir Soulseek kullanıcısı önce yanıt istediğinde
+
+Bazı Soulseek kullanıcıları, bir insan onlara yanıt verene kadar (örneğin sohbete bir kelime yazarak) kimsenin indirmesine izin vermez. O zamana kadar dosyaları hiç gelmez. Downtify, dakikada bir kez slskd’de dosya istediği kişilerle olan sohbetlere, yalnızca onlara bakar:
+
+- Yöneticiler, mesajı ve istenen şarkıları içeren bir [bildirim](notifications.md) alır; **Kuyruk** da bunu yanıtın için bir kutuyla gösterir. slskd’de de yanıt verebilirsin.
+- O zamana kadar önce şarkıya sahip başka kişilere sorulur. Kimse engellenmez.
+- Yanıtından sonra Downtify o kişinin dosyalarını ve başarısız olan şarkıları yeniden dener. Aynı mesajı tekrarlarsa yanıtın işe yaramamıştır ve sana yeniden haber verilir.
+
+**Downtify asla senin yerine yanıt vermez.** Bu mesajlar bir insan ister, bu yüzden her yanıt senin yazdığındır.
 
 ### Dosyaları yerinde bırak
 

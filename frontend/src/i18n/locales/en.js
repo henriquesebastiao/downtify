@@ -788,6 +788,39 @@ export default {
       other: "Couldn't check {count} watches",
     },
   },
+  slskdMessages: {
+    title: 'Messages from Soulseek',
+    hint: 'People Downtify asked for a file who wrote to you. Some let you download only after you answer them yourself.',
+    waiting: '{count} waiting',
+    askedFor: 'Asked for: {songs}',
+    placeholder: 'Type your reply',
+    replyTo: 'Reply to {name}',
+    send: 'Send',
+    you: 'You',
+    notSent: "slskd didn't send it. Your text is still here.",
+    sent: 'Sent',
+    sentRetried: 'Sent. Failed songs tried again: {count}',
+    answered: 'Answered ({count})',
+  },
+  slskdUnreliable: {
+    title: 'Unreliable Soulseek users',
+    hint: 'They kept a download waiting, so for a while they are asked last, after others with an equally good file. They are never blocked. Clear someone to give them a fresh start now.',
+    empty: 'Nobody is asked last right now.',
+    loadFailed: 'Could not load the list.',
+    clearFailed: 'Could not clear. Try again.',
+    stalls: {
+      one: 'Stalled once',
+      other: 'Stalled {count} times',
+    },
+    last: 'last {when}',
+    until: 'Asked last until {when}',
+    clear: 'Clear',
+    clearUser: 'Clear {name}',
+    clearAll: 'Clear all',
+    clearAllTitle: 'Clear all of them?',
+    clearAllBody:
+      'Everyone who kept a download waiting starts over, and is asked like anyone else again.',
+  },
   slskdMisses: {
     title: "Why slskd wasn't used",
     hint: 'Songs another source downloaded, or nothing found, after slskd had nothing. Click a reason for examples and what to change.',
@@ -3617,6 +3650,11 @@ export default {
     event_spotify_companion:
       'Spotify companion: signed out, other account, quiet or back',
     event_slskd_outage: 'slskd off Soulseek: downloads paused or resumed',
+    event_slskd_message: 'A Soulseek user waits for your reply',
+    address: 'Address of Downtify',
+    addressHint:
+      'Where you open Downtify in a browser. Messages from Soulseek then link to the page where you answer them.',
+    useAddress: 'Use this address',
     event_ytdlp:
       'yt-dlp: YouTube downloads failing or working again, updated, update out',
     event_youtube_cookies: 'YouTube cookies signed out, or a sign-in wanted',

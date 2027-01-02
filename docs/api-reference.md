@@ -989,6 +989,43 @@ Admin. Directory names that complete a path as typed in Settings (extra music fo
 
 ---
 
+### `GET /api/slskd/unreliable`
+
+Admin. The Soulseek users who kept a transfer waiting and are asked last for now, never blocked; the latest stall first. See [How a track is matched](features/slskd-navidrome.md#how-a-track-is-matched).
+
+**Response:**
+
+```json
+{
+  "users": [
+    {
+      "username": "some user",
+      "stalls": 2,
+      "last_stall": "2027-01-01T11:50:00+00:00",
+      "goes_last_until": "2027-01-01T14:50:00+00:00"
+    }
+  ]
+}
+```
+
+---
+
+### `DELETE /api/slskd/unreliable/{username}`
+
+Admin. Gives one user a fresh start: their stalls, their "overwhelmed" mark and their files that just failed are forgotten. URL-encode the name; it may hold slashes.
+
+**Response:** `{ "removed": 1 }` — `0` when nothing was remembered about them.
+
+---
+
+### `DELETE /api/slskd/unreliable`
+
+Admin. The same for everyone who kept a transfer waiting.
+
+**Response:** `{ "removed": 2 }` — how many users.
+
+---
+
 ### `POST /api/slskd/test`
 
 Try a slskd connection without saving anything. See [Testing the connection](features/slskd-navidrome.md#testing-the-connection).

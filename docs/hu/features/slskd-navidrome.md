@@ -57,6 +57,8 @@ Bármely mező szerkesztése törli az utolsó eredményt, mert az már nem azt 
 
 A Downtify a szám címével és előadójával keres a slskd-ben, és a találatokat aszerint rangsorolja, mennyire illeszkedik a fájlnév és a hossz a számhoz. Hogy a találatok közül melyiket választhatja, és milyen sorrendben, azt a [minőségi létra](#the-quality-ladder) szabja meg. Minden lépésben legfeljebb a **Jelöltek próbálkozásai** szerinti számú fájlt próbálja (alapból 5), egymás után. Amikor egy átvitel befejeződik, a Downtify a megtartás előtt ellenőrzi a fájl címkéit és hosszát a számhoz képest. Az a fájl, amelynek a neve vagy mappája a dal egy másik változatát nevezi meg — mixet, editet, dubot, VIP-et, mashupot, demót, sessiont vagy akusztikus változatot, például `(Josh Harris Mix)` vagy `(Radio Edit)` —, kimarad, hacsak a szám saját címében, albumában vagy előadójában nincs benne ez a szó; az `(Original Mix)`, az `(Album Version)`, a remasterek és az olyan kiadásmappák, mint a `Hot Fuss (Deluxe Version)`, megmaradnak.
 
+Aki az imént sorban állni vagy elakadni hagyott egy átvitelt, az az ugyanolyan jó fájlt kínáló többiek után következik. Emiatt senki sem marad ki: ha csak nála van meg a szám, vagy az ő fájlja a jobb, ugyanúgy sorra kerül, mint máskor. Egy ilyen eset fél óráig számít, egy második, különálló három óráig, és csak az kerül egy napra a végére, akivel ez újra meg újra előfordul. Egy tőle megérkező fájl, egy gond nélküli hét vagy az üzenetére adott válaszod törli. Az újraindítás nem.
+
 Ha nem akad semmi elfogadható, az átvitel nem fejeződik be a lépése időkorlátján belül, vagy a távoli peren előrehaladás nélkül tovább áll sorban, mint a **Sorban állási időkorlát**, a Downtify a következő hangforrásra lép.
 
 ### A minőségi létra
@@ -122,6 +124,16 @@ Keresés előtt a Downtify megkérdezi az slskd-t, be van-e jelentkezve a Soulse
 A **Letöltések szüneteltetése, ha az slskd nem működik** (Beállítások → Hangforrások → slskd, alapértelmezés `25`) megállítja ezt a sorozatot. Ennyi egymás utáni szám után, amelyet az slskd nem tudott keresni (nincs a hálózaton, nem érhető el, vagy elutasítja a kereséseket), a Downtify [szünetelteti a letöltési sort](download-queue.md#pausing-and-resuming), és szól az [értesítési](notifications.md) csatornáknak. Azok a számok, amelyeket az slskd keresett, de nem talált, nem számítanak, és minden szám, amelyre az slskd keres, újraindítja a számlálást.
 
 Amíg a sor így szünetel, a Downtify percenként megkérdezi az slskd-t, és folytatja a sort, amint az slskd újra bejelentkezett, egy második üzenettel. Ha te magad nyomod meg a **Letöltések folytatása** (vagy **Letöltések szüneteltetése**) gombot, átveszed az irányítást: a Downtify nem vár tovább az slskd-re. Újraindítás után a sor szünetel, amíg nem folytatod. A `0` kikapcsolja.
+
+### Ha egy Soulseek-felhasználó előbb választ vár
+
+Néhány Soulseek-felhasználó senkinek sem enged letölteni, amíg egy ember nem válaszolt neki, például egy szó beírásával a csevegésben. Addig a fájljaik soha nem érkeznek meg. A Downtify percenként egyszer megnézi az slskd-ben a csevegéseket azokkal, akiktől fájlt kért, és csak azokat:
+
+- Az adminok [értesítést](notifications.md) kapnak az üzenettel és a kért dalokkal, a **Várólista** pedig egy válaszmezővel együtt mutatja. Az slskd-ben is válaszolhatsz.
+- Addig a Downtify először másokat kérdez, akiknél megvan a dal. Senki sincs letiltva.
+- A válaszod után a Downtify újra megpróbálja az illető fájljait és a sikertelen dalokat. Ha ugyanazt az üzenetet ismétli, a válaszod nem működött, és újra értesítést kapsz.
+
+**A Downtify soha nem válaszol helyetted.** Ezek az üzenetek embert kérnek, ezért minden válasz az, amit te írtál be.
 
 ### Fájlok helyben hagyása
 

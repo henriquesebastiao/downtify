@@ -57,6 +57,8 @@ Editar cualquier campo borra el último resultado, ya que ya no describe lo que 
 
 Downtify busca en slskd con el título y el artista de la canción y ordena los resultados según lo bien que el nombre de archivo y la duración coinciden con la canción. Cuáles de los archivos coincidentes puede elegir, y en qué orden, lo define la [escalera de calidad](#the-quality-ladder). En cada paso prueba hasta **Intentos de candidatos** archivos (5 por defecto), uno tras otro. Cuando termina una transferencia, Downtify comprueba las etiquetas y la duración del archivo con la canción antes de conservarlo. Un archivo cuyo nombre o carpeta nombra otra versión de la canción —un mix, edit, dub, VIP, mashup, demo, session o versión acústica como `(Josh Harris Mix)` o `(Radio Edit)`— se omite, salvo que el propio título, álbum o artista de la canción tenga esa palabra; `(Original Mix)`, `(Album Version)`, las remasterizaciones y las carpetas de ediciones como `Hot Fuss (Deluxe Version)` se conservan.
 
+A quien acaba de dejar una transferencia en cola o parada se le pide después que a los demás con un archivo igual de bueno. Nadie queda excluido por eso: si solo esa persona tiene la canción, o tiene el mejor archivo, se le pide como siempre. Una vez cuenta durante media hora, una segunda aparte durante tres horas, y solo quien lo repite queda en último lugar durante un día. Un archivo que llega de esa persona, una semana sin problemas o tu respuesta a su mensaje lo borra. Un reinicio no.
+
 Si no aparece nada aceptable, la transferencia no termina dentro del límite de tiempo de su paso, o se queda en cola en el otro usuario sin avanzar durante más del **Tiempo de espera en cola**, Downtify pasa a la siguiente fuente de audio.
 
 ### La escalera de calidad
@@ -122,6 +124,16 @@ Antes de buscar, Downtify pregunta a slskd si tiene sesión iniciada en Soulseek
 **Pausar las descargas cuando slskd no funciona** (Ajustes → Fuentes de audio → slskd, `25` por defecto) corta esa racha. Tras esa cantidad de canciones seguidas que slskd no pudo buscar (fuera de la red, inalcanzable o rechazando búsquedas), Downtify [pausa la cola de descargas](download-queue.md#pausing-and-resuming) y avisa a los canales de [notificación](notifications.md). Las canciones que slskd buscó pero no encontró no cuentan, y cualquier canción que slskd busque reinicia la cuenta.
 
 Mientras la cola está pausada así, Downtify pregunta a slskd cada minuto y reanuda la cola cuando slskd vuelve a iniciar sesión, con un segundo mensaje. Si pulsas tú **Reanudar descargas** (o **Pausar descargas**), tomas el control: Downtify deja de esperar a slskd. Tras un reinicio la cola sigue pausada hasta que la reanudes. `0` lo desactiva.
+
+### Cuando un usuario de Soulseek quiere antes una respuesta
+
+Algunos usuarios de Soulseek no dejan descargar a nadie hasta que una persona les responde, por ejemplo escribiendo una palabra en el chat. Hasta entonces, sus archivos no llegan nunca. Una vez por minuto, Downtify mira en slskd los chats con las personas a las que pidió un archivo, y solo esos:
+
+- Los administradores reciben una [notificación](notifications.md) con el mensaje y las canciones pedidas, y la **Cola** lo muestra con un campo para tu respuesta. También puedes responder en slskd.
+- Hasta entonces se pregunta primero a otras personas que tienen la canción. No se bloquea a nadie.
+- Tras tu respuesta, Downtify vuelve a probar los archivos de esa persona y las canciones que fallaron. Si repite el mismo mensaje, tu respuesta no sirvió y se te avisa de nuevo.
+
+**Downtify nunca responde por ti.** Estos mensajes piden una persona, así que cada respuesta es lo que tú escribiste.
 
 ### Dejar los archivos en su sitio
 
