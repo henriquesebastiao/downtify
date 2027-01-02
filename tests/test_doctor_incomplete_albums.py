@@ -355,6 +355,31 @@ def test_an_album_whose_songs_are_only_spelled_differently_is_complete():
     assert result['counts']['complete'] == 2
 
 
+def test_a_song_in_another_version_is_told_apart_from_a_missing_one():
+    entries = [
+        _row('Portishead', 'Dummy', 'Mysterons', 302, track_number=1),
+        # Listed as 254 s: the album has the song, in another version.
+        _row('Portishead', 'Dummy', 'Sour Times', 280, track_number=2),
+        # Nothing missing, one song in another version (listed as 298 s).
+        _row('Air', 'Moon Safari', 'La Femme d’Argent', 430, track_number=1),
+        _row('Air', 'Moon Safari', 'Sexy Boy', 180, track_number=2),
+    ]
+    result = _check(entries, _catalogue())
+    albums = _verdicts(result)
+    dummy = albums['Portishead', 'Dummy']
+    assert (dummy['owned'], dummy['total']) == (1, 3)
+    assert (dummy['missing'], dummy['other_version']) == (1, 1)
+    assert dummy['missing_at'] == [2]
+    # Still listed: the album track itself isn't there.
+    safari = albums['Air', 'Moon Safari']
+    assert safari['verdict'] == 'incomplete'
+    assert (safari['owned'], safari['total']) == (1, 2)
+    assert (safari['missing'], safari['other_version']) == (0, 1)
+    assert safari['missing_at'] == []
+    # Fewest missing first.
+    assert [a['title'] for a in result['albums']] == ['Moon Safari', 'Dummy']
+
+
 def test_the_check_reads_fewer_editions_and_the_dialog_reads_them_all(
     store,
 ):
@@ -795,6 +820,21 @@ def test_download_skips_songs_the_library_got_meanwhile(doctor):
     assert answer['skipped_owned'] == 1
     names = [s['name'] for s in doctor['queued'][0]['songs']]
     assert 'Risingson' not in names
+
+
+def test_download_leaves_a_song_in_another_version_alone(doctor):
+    # "Strangers" is listed as 238 s; a download next to the file would
+    # make it a second track 3.
+    doctor['entries'].append(
+        _row('Portishead', 'Dummy', 'Strangers', 270, track_number=3)
+    )
+    _scan()
+    answer = _download({'artist': 'Portishead', 'album': 'Dummy'})
+    assert answer['queued'] == 1
+    assert answer['failed'] == []
+    (song,) = doctor['queued'][0]['songs']
+    assert song['name'] == 'Mysterons'
+    assert 'other_version' not in song
 
 
 def test_download_takes_only_albums_and_editions_the_check_found(doctor):

@@ -1522,6 +1522,13 @@ export default {
     partial:
       '일부 에디션을 읽지 못했습니다. 모두 보려면 나중에 다시 시도하세요.',
     inLibrary: '라이브러리에 있음',
+    otherVersion: '{listed} 대신 {have}: 라이브러리에 다른 버전이 있음',
+    otherVersionCount: {
+      one: '{count}곡은 다른 버전',
+      other: '{count}곡은 다른 버전',
+    },
+    otherVersionHint:
+      '다른 버전: 이 곡은 이 앨범의 해당 트랙 번호에 있지만 길이가 다릅니다(뮤직비디오 음원인 경우가 많습니다). 다운로드하면 이 파일 옆에 추가되므로 선택되어 있지 않습니다. 대신 관리자가 파일의 음원을 교체할 수 있습니다.',
     download: { one: '{count}곡 다운로드', other: '{count}곡 다운로드' },
     notFound: 'Downtify가 이 앨범을 찾지 못했습니다',
     notFoundBody:

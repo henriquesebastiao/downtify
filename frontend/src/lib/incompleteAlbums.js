@@ -41,9 +41,23 @@ export function editionLabel(album) {
     .join(' · ')
 }
 
-/** The albums that can still be picked: listed, and not queued since. */
+/**
+ * Whether there is nothing to download for a listed album: every song it
+ * lacks is there in another version (`other_version`, which `missing`
+ * leaves out).
+ */
+export function onlyOtherVersions(album) {
+  return !Number(album?.missing) && Number(album?.other_version) > 0
+}
+
+/**
+ * The albums that can still be picked: listed, with songs to download,
+ * and not queued since.
+ */
 export function pickable(albums) {
-  return (albums || []).filter((album) => !album.queued)
+  return (albums || []).filter(
+    (album) => !album.queued && !onlyOtherVersions(album)
+  )
 }
 
 /** The picked keys still on the list (and not queued). */

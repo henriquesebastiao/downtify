@@ -1540,6 +1540,13 @@ export default {
     partial:
       'Não foi possível ler algumas edições. Tente de novo mais tarde para ver todas.',
     inLibrary: 'Na sua biblioteca',
+    otherVersion: '{have} em vez de {listed}: outra versão na sua biblioteca',
+    otherVersionCount: {
+      one: '{count} em outra versão',
+      other: '{count} em outra versão',
+    },
+    otherVersionHint:
+      'Outra versão: a faixa está neste álbum no número de faixa dela, com outra duração (muitas vezes o áudio do videoclipe). Ela não está marcada porque um download ficaria ao lado desse arquivo. Um administrador pode substituir o áudio do arquivo.',
     download: { one: 'Baixar {count} faixa', other: 'Baixar {count} faixas' },
     notFound: 'O Downtify não encontrou este álbum',
     notFoundBody:

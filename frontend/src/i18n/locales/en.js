@@ -1519,6 +1519,13 @@ export default {
     complete: 'Already complete: you have every song of this edition.',
     partial: "Some editions couldn't be read. Try again later to see them all.",
     inLibrary: 'In your library',
+    otherVersion: '{have} instead of {listed}: another version in your library',
+    otherVersionCount: {
+      one: '{count} in another version',
+      other: '{count} in another version',
+    },
+    otherVersionHint:
+      'Another version: the song is on this album at its track number, with another length (often the audio of the music video). It isn’t ticked, because a download would land next to that file. An admin can replace the file’s audio instead.',
     download: { one: 'Download {count} song', other: 'Download {count} songs' },
     notFound: "Downtify couldn't find this album",
     notFoundBody:

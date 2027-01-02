@@ -216,7 +216,8 @@ def verdict_of(
     """The check's row for the album *rows* make up, from its
     :func:`~downtify.library.album_completion.completion_for` answer:
     the best edition's ``owned`` / ``total`` / ``missing`` songs, counted
-    as the Complete album dialog counts them."""
+    as the Complete album dialog counts them, and ``other_version``: the
+    songs the album has in another version, neither owned nor missing."""
 
     album = completion['album']
     row: dict[str, Any] = {
@@ -233,12 +234,16 @@ def verdict_of(
     best = candidates[0]
     owned = sum(1 for track in best['tracks'] if track.get('owned'))
     total = len(best['tracks'])
+    # Songs the album has at their place in another version: not there
+    # as the edition has them, and not missing either.
+    other = sum(1 for track in best['tracks'] if track.get('other_version'))
     return {
         **row,
         'verdict': INCOMPLETE if owned < total else COMPLETE,
         'owned': owned,
         'total': total,
-        'missing': total - owned,
+        'missing': total - owned - other,
+        'other_version': other,
         'editions': len(candidates),
         'edition': {
             key: best.get(key) or ''
@@ -257,7 +262,7 @@ def verdict_of(
         'missing_at': [
             index
             for index, track in enumerate(best['tracks'])
-            if not track.get('owned')
+            if not track.get('owned') and not track.get('other_version')
         ],
     }
 
@@ -422,7 +427,8 @@ def missing_songs(
     up lacks now, ready to queue - tagged as the album's (title, album
     artist, compilation flag, year) with the edition's track numbers, as
     the Complete album dialog sends them - and the places on the edition
-    of the songs the library has.
+    of the songs the library has. A song the album has in another version
+    is in neither.
 
     Raises :class:`EditionUnknown` when *editions* has no such edition.
     """
@@ -443,6 +449,10 @@ def missing_songs(
     for index, track in enumerate(edition['tracks']):
         if track.get('owned'):
             owned.append(index)
+            continue
+        if track.get('other_version'):
+            # Downloaded, it would sit next to the file it is a version
+            # of, as a second track of that number.
             continue
         song = {
             key: value

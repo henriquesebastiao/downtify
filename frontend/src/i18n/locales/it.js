@@ -1560,6 +1560,14 @@ export default {
     partial:
       'Non è stato possibile leggere alcune edizioni. Riprova più tardi per vederle tutte.',
     inLibrary: 'Nella tua libreria',
+    otherVersion:
+      '{have} invece di {listed}: un’altra versione nella tua libreria',
+    otherVersionCount: {
+      one: '{count} in un’altra versione',
+      other: '{count} in un’altra versione',
+    },
+    otherVersionHint:
+      'Altra versione: il brano è in questo album al suo numero di traccia, con un’altra durata (spesso l’audio del video musicale). Non è spuntato perché un download finirebbe accanto a quel file. Un amministratore può invece sostituire l’audio del file.',
     download: { one: 'Scarica {count} brano', other: 'Scarica {count} brani' },
     notFound: 'Downtify non ha trovato questo album',
     notFoundBody:

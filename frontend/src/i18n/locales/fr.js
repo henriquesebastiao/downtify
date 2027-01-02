@@ -1566,6 +1566,14 @@ export default {
     partial:
       'Certaines éditions n’ont pas pu être lues. Réessayez plus tard pour les voir toutes.',
     inLibrary: 'Dans votre bibliothèque',
+    otherVersion:
+      '{have} au lieu de {listed} : autre version dans votre bibliothèque',
+    otherVersionCount: {
+      one: '{count} dans une autre version',
+      other: '{count} dans une autre version',
+    },
+    otherVersionHint:
+      'Autre version : le titre est sur cet album à son numéro de piste, avec une autre durée (souvent l’audio du clip). Il n’est pas coché, car un téléchargement se placerait à côté de ce fichier. Un administrateur peut remplacer l’audio du fichier à la place.',
     download: {
       one: 'Télécharger {count} titre',
       other: 'Télécharger {count} titres',
