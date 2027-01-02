@@ -3088,6 +3088,7 @@ export default {
     oidcFailed: '無法透過身分提供者登入，請再試一次。',
     wrongPassword: '使用者名稱或密碼錯誤',
     tooMany: '嘗試次數過多，請等幾分鐘後再試一次。',
+    tooManyUntil: '嘗試次數過多。下次可嘗試：{when}。',
     forgotHint:
       '忘記管理員密碼了嗎？請在伺服器上執行「python main.py auth-reset」。',
     noticeTitle: 'Downtify 現在有使用者帳號了',

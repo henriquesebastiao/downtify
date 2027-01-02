@@ -177,7 +177,7 @@ async def change_my_password(request: Request) -> dict[str, Any]:
     if not await asyncio.to_thread(
         _users().check_password, me.user_id, current
     ):
-        limiter.fail(ip)
+        await asyncio.to_thread(limiter.fail, ip)
         raise HTTPException(
             status_code=403, detail='The current password is wrong'
         )

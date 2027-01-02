@@ -469,7 +469,7 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
     )
     log = app_state.state.activity
     if user is None:
-        app_state.state.login_limiter.fail(ip)
+        await asyncio.to_thread(app_state.state.login_limiter.fail, ip)
         logger.warning('Sign-in: wrong username or password from {}', ip)
         if log is not None:
             await asyncio.to_thread(
@@ -483,7 +483,7 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
         raise HTTPException(
             status_code=401, detail='Wrong username or password'
         )
-    app_state.state.login_limiter.reset(ip)
+    await asyncio.to_thread(app_state.state.login_limiter.reset, ip)
     token = await asyncio.to_thread(
         store.create_session,
         user['id'],
@@ -743,7 +743,7 @@ async def sign_in_device(request: Request) -> dict[str, Any]:
     log = app_state.state.activity
     client = clean_device_name(payload.get('device_name'))
     if user is None:
-        app_state.state.login_limiter.fail(ip)
+        await asyncio.to_thread(app_state.state.login_limiter.fail, ip)
         logger.warning('App sign-in: wrong username or password from {}', ip)
         if log is not None:
             await asyncio.to_thread(
@@ -757,7 +757,7 @@ async def sign_in_device(request: Request) -> dict[str, Any]:
         raise HTTPException(
             status_code=401, detail='Wrong username or password'
         )
-    app_state.state.login_limiter.reset(ip)
+    await asyncio.to_thread(app_state.state.login_limiter.reset, ip)
     await asyncio.to_thread(store.users.record_login, user['id'], ip)
     if log is not None:
         await asyncio.to_thread(

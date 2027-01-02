@@ -8,6 +8,7 @@ import {
   initials,
   splitLength,
   timeAgo,
+  timeUntil,
   widestClock,
 } from '../lib/format.js'
 
@@ -135,5 +136,15 @@ describe('helpers', () => {
     expect(hueFor('Glass Harbor')).toBe(hueFor('Glass Harbor'))
     expect(hueFor('Glass Harbor')).toBeGreaterThanOrEqual(0)
     expect(hueFor('Glass Harbor')).toBeLessThan(360)
+  })
+})
+
+describe('timeUntil', () => {
+  it('rounds up, in the user’s language', () => {
+    expect(timeUntil(1)).toBe('in 1 minute')
+    expect(timeUntil(61)).toBe('in 2 minutes')
+    expect(timeUntil(3600)).toBe('in 60 minutes')
+    expect(timeUntil(7201)).toBe('in 3 hours')
+    expect(timeUntil(300, 'de')).toBe('in 5 Minuten')
   })
 })

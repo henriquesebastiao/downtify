@@ -3208,6 +3208,7 @@ export default {
       'Could not sign in with the identity provider. Please try again.',
     wrongPassword: 'Wrong username or password',
     tooMany: 'Too many attempts. Wait a few minutes and try again.',
+    tooManyUntil: 'Too many attempts. Next try: {when}.',
     forgotHint:
       'Forgot the admin password? Run “python main.py auth-reset” on the server.',
     noticeTitle: 'Downtify now has user accounts',

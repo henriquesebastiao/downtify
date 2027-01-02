@@ -3293,6 +3293,7 @@ export default {
       'No se pudo iniciar sesión con el proveedor de identidad. Inténtalo de nuevo.',
     wrongPassword: 'Usuario o contraseña incorrectos',
     tooMany: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
+    tooManyUntil: 'Demasiados intentos. Próximo intento: {when}.',
     forgotHint:
       '¿Olvidaste la contraseña del admin? Ejecuta «python main.py auth-reset» en el servidor.',
     noticeTitle: 'Downtify ahora tiene cuentas de usuario',

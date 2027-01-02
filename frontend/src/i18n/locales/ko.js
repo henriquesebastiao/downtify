@@ -3225,6 +3225,7 @@ export default {
     oidcFailed: 'ID 공급자를 통한 로그인에 실패했습니다. 다시 시도하세요.',
     wrongPassword: '사용자 이름 또는 비밀번호가 올바르지 않습니다',
     tooMany: '로그인 시도가 너무 많습니다. 몇 분 후 다시 시도하세요.',
+    tooManyUntil: '로그인 시도가 너무 많습니다. 다음 시도: {when}.',
     forgotHint:
       '관리자 비밀번호를 잊으셨나요? 서버 터미널에서 “python main.py auth-reset”을 실행하세요.',
     noticeTitle: 'Downtify에 사용자 계정 기능이 도입되었습니다',

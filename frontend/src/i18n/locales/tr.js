@@ -3239,6 +3239,7 @@ export default {
       'Kimlik sağlayıcısıyla giriş yapılamadı. Lütfen tekrar deneyin.',
     wrongPassword: 'Kullanıcı adı veya parola yanlış',
     tooMany: 'Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin.',
+    tooManyUntil: 'Çok fazla deneme. Sonraki deneme: {when}.',
     forgotHint:
       'Yönetici parolasını mı unuttunuz? Sunucuda “python main.py auth-reset” komutunu çalıştırın.',
     noticeTitle: 'Downtify artık kullanıcı hesaplarına sahip',

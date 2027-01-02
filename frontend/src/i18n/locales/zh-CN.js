@@ -3056,6 +3056,7 @@ export default {
     oidcFailed: '无法通过身份提供方登录，请重试。',
     wrongPassword: '用户名或密码错误',
     tooMany: '尝试次数过多，请等待几分钟后重试。',
+    tooManyUntil: '尝试次数过多。下次可尝试：{when}。',
     forgotHint: '忘记管理员密码？请在服务器上运行“python main.py auth-reset”。',
     noticeTitle: 'Downtify 现已支持用户账户',
     noticeBody:

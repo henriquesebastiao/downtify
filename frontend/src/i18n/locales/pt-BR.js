@@ -3272,6 +3272,7 @@ export default {
       'Não foi possível entrar pelo provedor de identidade. Tente novamente.',
     wrongPassword: 'Usuário ou senha incorretos',
     tooMany: 'Tentativas demais. Espere alguns minutos e tente de novo.',
+    tooManyUntil: 'Tentativas demais. Próxima tentativa: {when}.',
     forgotHint:
       'Esqueceu a senha do admin? Rode “python main.py auth-reset” no servidor.',
     noticeTitle: 'O Downtify agora tem contas de usuário',
