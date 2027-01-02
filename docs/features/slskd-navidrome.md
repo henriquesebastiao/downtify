@@ -140,6 +140,14 @@ Before searching, Downtify asks slskd whether it is logged in to Soulseek. If it
 
 While the queue is paused this way, Downtify asks slskd every minute and resumes the queue once slskd is logged in again, with a second message. Pressing **Resume downloads** (or **Pause downloads**) yourself takes over: Downtify stops waiting for slskd. After a restart the queue stays paused until you resume it. `0` turns this off.
 
+### Limiting searches
+
+The Soulseek server can cut off an account that searches too much, for about 30 minutes. One song can take eight searches or more, so a batch of new [artist watches](playlist-monitor.md) could go far past what the server accepts.
+
+**Searches per 220 seconds** (Settings → Audio sources → slskd, `34` by default) is how many searches Downtify starts in that time, for all downloads, watches and maintenance jobs together. A song over the limit shows **waiting to search** until it is its turn; it isn't sent to the next source, and the wait doesn't count toward its time limit. Big batches take longer this way. `0` turns the limit off. Searches made in slskd itself, or by another program that uses it, aren't counted: lower the number if you have any.
+
+slskd takes one new search at a time and refuses any other meanwhile (HTTP 429). Downtify therefore hands over its searches one by one. If slskd still refuses one, because another program is searching or slskd is slow, all of Downtify’s searches wait, twice as long after each refusal, or as long as slskd asks for. Running downloads go on. A song whose search is refused too often waits and is tried again up to two more times; after that it fails and can be retried. It isn’t sent to the next source, isn’t listed under “Why slskd wasn’t used”, and doesn’t count toward **Pause downloads when slskd is down**. The number of tries and the waits are set below the search limit.
+
 ### Leave files in place
 
 With **Leave slskd files in place** on (the default), the downloaded file stays in the slskd folder: Downtify writes the metadata, cover art and lyrics into it there and registers it in the library under a `slskd/…` path. The Library, player and M3U files use that path, and it's served through `/media/slskd/…`.

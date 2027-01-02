@@ -3230,6 +3230,18 @@ export default {
     experimentalHint:
       'Les applis mobiles sont encore en construction. L’appli Android n’a pas encore de version publiée, et la façon d’associer et de diffuser peut encore changer d’une version de Downtify à l’autre.',
     themeGrey: 'Gris',
+    slskdSearchLimit: 'Recherches par 220 secondes',
+    slskdSearchLimitHint:
+      'Nombre de recherches Soulseek pouvant démarrer en 220 secondes, tous téléchargements et tâches de maintenance confondus. Soulseek peut bloquer pendant environ 30 minutes un compte qui cherche trop. Les morceaux au-delà de la limite attendent leur tour. 0 signifie sans limite.',
+    slskdBusyRetries: 'Nouvelles tentatives quand slskd est occupé',
+    slskdBusyRetriesHint:
+      'slskd n’accepte qu’une nouvelle recherche à la fois et refuse les autres pendant ce temps. Une recherche refusée est relancée jusqu’à ce nombre de fois. Si slskd est toujours occupé, le morceau attend ; il ne passe pas à une autre source. 0 abandonne au premier refus.',
+    slskdBusyWait: 'Première attente quand slskd est occupé (secondes)',
+    slskdBusyWaitHint:
+      'Toutes les recherches attendent ce temps après un refus, puis deux fois plus après chaque refus suivant. Si slskd indique une durée plus longue, c’est elle qui compte.',
+    slskdBusyWaitMax: 'Attente maximale quand slskd est occupé (secondes)',
+    slskdBusyWaitMaxHint:
+      'L’attente entre deux tentatives ne dépasse jamais cette valeur. Les téléchargements en cours continuent pendant ce temps.',
     slskdOutagePause:
       'Mettre les téléchargements en pause quand slskd est indisponible',
     slskdOutagePauseHint:
@@ -4851,6 +4863,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) est désactivé ou non configuré.',
       slskd_unreachable: 'Soulseek (slskd) n’a pas répondu.',
+      slskd_busy:
+        'Soulseek (slskd) est trop occupé pour de nouvelles recherches. Réessayez dans quelques minutes.',
       no_tags: 'Le fichier n’a ni titre ni artiste à rechercher.',
       search_failed: 'La recherche a échoué.',
       search_again: 'Recherchez à nouveau : ce résultat n’est plus connu.',
@@ -4921,6 +4935,7 @@ export default {
     emptyHint:
       'Appuyez sur Démarrer : Downtify parcourt d’abord la bibliothèque, puis commence à améliorer.',
     stopped: {
+      busy: 'Arrêté : slskd était trop occupé pour de nouvelles recherches. Les morceaux restent en attente ; relancez plus tard.',
       unreachable:
         'Arrêté : Downtify n’a pas pu joindre slskd. Vérifiez qu’il tourne, puis appuyez sur Démarrer.',
       offline:

@@ -2681,6 +2681,18 @@ export default {
     slskdFolderHint:
       'Il percorso all’interno del container di Downtify, non sull’host.',
     slskdQueuedTimeout: 'Timeout in coda',
+    slskdSearchLimit: 'Ricerche ogni 220 secondi',
+    slskdSearchLimitHint:
+      'Quante ricerche su Soulseek possono partire in 220 secondi, per tutti i download e le attività di manutenzione insieme. Soulseek può bloccare per circa 30 minuti un account che cerca troppo. I brani oltre il limite aspettano il loro turno. 0 significa nessun limite.',
+    slskdBusyRetries: 'Nuovi tentativi quando slskd è occupato',
+    slskdBusyRetriesHint:
+      'slskd accetta una sola nuova ricerca alla volta e nel frattempo rifiuta le altre. Una ricerca rifiutata viene ripetuta fino a questo numero di volte. Se slskd è ancora occupato, il brano aspetta; non passa a un’altra fonte. 0 rinuncia al primo rifiuto.',
+    slskdBusyWait: 'Prima attesa quando slskd è occupato (secondi)',
+    slskdBusyWaitHint:
+      'Tutte le ricerche aspettano questo tempo dopo un rifiuto, e il doppio dopo ogni altro. Se slskd indica un tempo più lungo, vale quello.',
+    slskdBusyWaitMax: 'Attesa massima quando slskd è occupato (secondi)',
+    slskdBusyWaitMaxHint:
+      'L’attesa tra due tentativi non supera mai questo valore. I download in corso intanto continuano.',
     slskdOutagePause: 'Sospendi i download quando slskd non funziona',
     slskdOutagePauseHint:
       'Dopo questo numero di brani di fila che slskd non è riuscito a cercare (offline o scollegato dalla rete Soulseek), la coda va in pausa invece di scaricarli da YouTube, e i canali di notifica vengono avvisati. Riprende da sola quando slskd torna disponibile. 0 disattiva questa funzione.',
@@ -4811,6 +4823,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek (slskd) è disattivato o non configurato.',
       slskd_unreachable: 'Soulseek (slskd) non ha risposto.',
+      slskd_busy:
+        'Soulseek (slskd) è troppo occupato per nuove ricerche. Riprova tra qualche minuto.',
       no_tags: 'Il file non ha titolo o artista da cercare.',
       search_failed: 'La ricerca non è riuscita.',
       search_again: 'Cerca di nuovo: quel risultato non è più noto.',
@@ -4880,6 +4894,7 @@ export default {
     emptyHint:
       'Premi Avvia: Downtify prima scorre la libreria, poi inizia a migliorare.',
     stopped: {
+      busy: 'Fermato: slskd era troppo occupato per nuove ricerche. I brani restano in attesa; premi di nuovo Avvia più tardi.',
       unreachable:
         'Fermato: Downtify non è riuscito a raggiungere slskd. Controlla che sia in funzione, poi premi Avvia.',
       offline:

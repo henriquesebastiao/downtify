@@ -49,6 +49,7 @@ from downtify.library.catalog import UPGRADE_STAGING_MARKER
 from downtify.library.metadata import read_audio_metadata
 from downtify.metadata import isrc as isrc_mod
 from downtify.sources import slskd
+from downtify.sources.slskd_search_limit import SlskdBusyError
 from downtify.tagging import lyrics as lyrics_mod
 from downtify.tagging.cover_art import extract_embedded_cover
 from downtify.upgrade.audio_formats import extensions_of
@@ -435,7 +436,14 @@ def search_candidates(
                 cancel_check()
             if slskd._past_deadline(deadline):
                 break
-            search_id = client.start_search(query) or ''
+            deadline += slskd.wait_for_search_turn(settings, cancel_check)
+            try:
+                search_id, waited = slskd.start_search(
+                    client, query, cancel_check
+                )
+            except SlskdBusyError:
+                raise UpgradeError('slskd_busy') from None
+            deadline += waited
             if not search_id:
                 _note_miss(why, 'search_failed')
                 continue

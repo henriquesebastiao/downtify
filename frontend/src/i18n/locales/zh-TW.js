@@ -2998,6 +2998,18 @@ export default {
     experimental: '實驗性功能',
     experimentalHint:
       '行動應用程式仍在開發中。Android 應用程式尚未發布，配對和串流的方式在不同 Downtify 版本間仍可能變更。',
+    slskdSearchLimit: '每 220 秒的搜尋次數',
+    slskdSearchLimitHint:
+      '220 秒內最多可以開始多少次 Soulseek 搜尋，所有下載和維護工作合計。搜尋過多的帳號可能會被 Soulseek 中斷約 30 分鐘。超出限制的歌曲會排隊等候。0 表示不限制。',
+    slskdBusyRetries: 'slskd 忙碌時的重試次數',
+    slskdBusyRetriesHint:
+      'slskd 一次只接受一個新搜尋，期間會拒絕其他搜尋。被拒絕的搜尋最多重試這麼多次。如果 slskd 仍然忙碌，歌曲會繼續等候，不會轉到其他來源。0 表示第一次被拒絕就放棄。',
+    slskdBusyWait: 'slskd 忙碌時的首次等候（秒）',
+    slskdBusyWaitHint:
+      '被拒絕後，所有搜尋都等候這麼久，之後每次被拒絕等候時間加倍。如果 slskd 給出更長的時間，則以其為準。',
+    slskdBusyWaitMax: 'slskd 忙碌時的最長等候（秒）',
+    slskdBusyWaitMaxHint:
+      '兩次嘗試之間的等候不會超過此值。進行中的下載會繼續。',
     slskdOutagePause: 'slskd 無法使用時暫停下載',
     slskdOutagePauseHint:
       '連續這麼多首歌曲 slskd 無法搜尋（離線，或與 Soulseek 網路斷線）後，佇列會暫停，而不是改從 YouTube 下載，並通知各通知管道。slskd 恢復後會自動繼續。0 表示關閉。',
@@ -4516,6 +4528,7 @@ export default {
     errors: {
       slskd_off: 'Soulseek（slskd）已關閉或未設定。',
       slskd_unreachable: 'Soulseek（slskd）沒有回應。',
+      slskd_busy: 'Soulseek（slskd）太忙，無法接受新搜尋。請過幾分鐘再試。',
       no_tags: '該檔案沒有可供搜尋的標題或藝人。',
       search_failed: '搜尋失敗。',
       search_again: '請重新搜尋：該結果已失效。',
@@ -4580,6 +4593,7 @@ export default {
     empty: '還沒有找到任何歌曲',
     emptyHint: '按下「開始」：Downtify 會先瀏覽媒體庫，然後開始升級。',
     stopped: {
+      busy: '已停止：slskd 太忙，無法接受新搜尋。歌曲仍在等候，請稍後重新開始。',
       unreachable:
         '已停止：Downtify 無法連到 slskd。請確認它正在執行，然後按下「開始」。',
       offline:

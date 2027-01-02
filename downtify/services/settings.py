@@ -28,7 +28,7 @@ from downtify.library.external import (
     effective_external_library,
 )
 from downtify.maintenance import slots as maintenance_slots
-from downtify.sources import providers, slskd_outage
+from downtify.sources import providers, slskd_outage, slskd_search_limit
 from downtify.sources.deemix import DEFAULT_SETTINGS as DEEMIX_DEFAULTS
 from downtify.sources.deemix import (
     normalize_settings as normalize_deemix_settings,
@@ -217,6 +217,15 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         # Pause the queue after this many songs in a row slskd couldn't
         # search for (downtify/sources/slskd_outage.py); 0 = never.
         'outage_pause_after': 25,
+        # Searches started within 220 seconds, all downloads and jobs
+        # together (downtify/sources/slskd_search_limit.py); 0 = no limit.
+        'search_limit': 34,
+        # When slskd refuses a search as one too many (HTTP 429): how
+        # often it is asked again, the first wait, and the longest one
+        # (each is twice the one before).
+        'busy_retries': 8,
+        'busy_wait_seconds': 1,
+        'busy_wait_max_seconds': 60,
         'poll_interval_seconds': 5,
         'poll_max_attempts': 60,
         'download_timeout_seconds': 600,
@@ -455,6 +464,7 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
     except (TypeError, ValueError):
         min_bitrate = 256
     min_bitrate = min(10000, max(0, min_bitrate))
+    busy = slskd_search_limit.busy_policy(raw)
 
     return {
         'enabled': bool(raw.get('enabled', False)),
@@ -471,6 +481,11 @@ def effective_slskd_settings(settings: dict[str, Any]) -> dict[str, Any]:
         'download_attempts': bounded('download_attempts', 5, 1, 10),
         # 0 is a real value here (never pause), so not ``bounded``.
         'outage_pause_after': slskd_outage.pause_after(raw),
+        # Likewise: 0 = no limit.
+        'search_limit': slskd_search_limit.limit_of(raw),
+        'busy_retries': busy.retries,
+        'busy_wait_seconds': busy.wait,
+        'busy_wait_max_seconds': busy.longest,
         'poll_interval_seconds': bounded('poll_interval_seconds', 5, 1, 30),
         'poll_max_attempts': bounded('poll_max_attempts', 60, 1, 300),
         'download_timeout_seconds': bounded(

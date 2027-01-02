@@ -3134,6 +3134,18 @@ export default {
     experimental: '실험적 기능',
     experimentalHint:
       '모바일 앱은 아직 개발 중입니다. Android 앱은 정식 출시 전이며, Downtify 버전에 따라 기기 페어링 및 스트리밍 프로토콜이 변경될 수 있습니다.',
+    slskdSearchLimit: '220초당 검색 횟수',
+    slskdSearchLimitHint:
+      '모든 다운로드와 유지 관리 작업을 합쳐 220초 안에 시작할 수 있는 Soulseek 검색 횟수입니다. Soulseek는 검색을 너무 많이 하는 계정을 약 30분 동안 차단할 수 있습니다. 제한을 넘은 곡은 차례를 기다립니다. 0이면 제한이 없습니다.',
+    slskdBusyRetries: 'slskd가 바쁠 때 재시도 횟수',
+    slskdBusyRetriesHint:
+      'slskd는 새 검색을 한 번에 하나만 받고 그동안 다른 검색은 거부합니다. 거부된 검색은 최대 이 횟수만큼 다시 요청합니다. slskd가 계속 바쁘면 곡은 기다리며 다른 소스로 넘어가지 않습니다. 0이면 처음 거부될 때 포기합니다.',
+    slskdBusyWait: 'slskd가 바쁠 때 첫 대기 시간(초)',
+    slskdBusyWaitHint:
+      '거부된 뒤 모든 검색이 이 시간만큼 기다리고, 다시 거부될 때마다 두 배로 늘어납니다. slskd가 더 긴 시간을 알려 주면 그 시간을 따릅니다.',
+    slskdBusyWaitMax: 'slskd가 바쁠 때 최대 대기 시간(초)',
+    slskdBusyWaitMaxHint:
+      '두 시도 사이의 대기 시간은 이 값을 넘지 않습니다. 진행 중인 다운로드는 그동안 계속됩니다.',
     slskdOutagePause: 'slskd가 작동하지 않으면 다운로드 일시 중지',
     slskdOutagePauseHint:
       'slskd가 검색하지 못한 곡(오프라인이거나 Soulseek 네트워크에서 끊김)이 이만큼 연달아 나오면, YouTube에서 받는 대신 대기열이 일시 중지되고 알림 채널에 알립니다. slskd가 돌아오면 스스로 다시 시작합니다. 0이면 끕니다.',
@@ -4724,6 +4736,8 @@ export default {
     errors: {
       slskd_off: 'Soulseek(slskd)이 꺼져 있거나 설정되지 않았습니다.',
       slskd_unreachable: 'Soulseek(slskd)이 응답하지 않았습니다.',
+      slskd_busy:
+        'Soulseek(slskd)이 너무 바빠 새 검색을 받지 못합니다. 몇 분 후 다시 시도하세요.',
       no_tags: '파일에 검색할 제목이나 아티스트가 없습니다.',
       search_failed: '검색에 실패했습니다.',
       search_again: '다시 검색하세요. 해당 결과를 더 이상 알 수 없습니다.',
@@ -4791,6 +4805,7 @@ export default {
     emptyHint:
       '시작을 누르세요. Downtify가 먼저 라이브러리를 살펴본 뒤 업그레이드를 시작합니다.',
     stopped: {
+      busy: '중지됨: slskd가 너무 바빠 새 검색을 받지 못했습니다. 곡은 계속 대기 중이니 나중에 다시 시작하세요.',
       unreachable:
         '멈춤: Downtify가 slskd에 연결하지 못했습니다. 실행 중인지 확인한 뒤 시작을 누르세요.',
       offline:

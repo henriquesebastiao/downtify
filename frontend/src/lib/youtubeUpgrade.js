@@ -69,7 +69,7 @@ export function sortReasons(list) {
     )
 }
 
-const STOPS = new Set(['unreachable', 'offline', 'not_configured'])
+const STOPS = new Set(['unreachable', 'offline', 'not_configured', 'busy'])
 
 /** The i18n key for why a run stopped by itself (slskd couldn't be used). */
 export function stopKey(reason) {

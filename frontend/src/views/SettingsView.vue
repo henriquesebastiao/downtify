@@ -272,6 +272,38 @@
                     min="0"
                     max="1000"
                   />
+                  <UiInput
+                    v-model="s.slskd.search_limit"
+                    :label="t('settings.slskdSearchLimit')"
+                    :hint="t('settings.slskdSearchLimitHint')"
+                    type="number"
+                    min="0"
+                    max="1000"
+                  />
+                  <UiInput
+                    v-model="s.slskd.busy_retries"
+                    :label="t('settings.slskdBusyRetries')"
+                    :hint="t('settings.slskdBusyRetriesHint')"
+                    type="number"
+                    min="0"
+                    max="20"
+                  />
+                  <UiInput
+                    v-model="s.slskd.busy_wait_seconds"
+                    :label="t('settings.slskdBusyWait')"
+                    :hint="t('settings.slskdBusyWaitHint')"
+                    type="number"
+                    min="1"
+                    max="60"
+                  />
+                  <UiInput
+                    v-model="s.slskd.busy_wait_max_seconds"
+                    :label="t('settings.slskdBusyWaitMax')"
+                    :hint="t('settings.slskdBusyWaitMaxHint')"
+                    type="number"
+                    min="1"
+                    max="600"
+                  />
                 </div>
                 <div class="px-5 py-4">
                   <ConnectionTest
