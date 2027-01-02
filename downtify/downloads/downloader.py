@@ -93,6 +93,7 @@ from downtify.sources.ytdlp import runtime as ytdlp_runtime
 from downtify.sources.ytdlp.cookie_refresh import note_ytdlp_message
 from downtify.sources.ytdlp.cookies import CookiesStore, private_cookiefile
 from downtify.sources.ytdlp.folder import YtdlpFolder
+from downtify.sources.ytdlp.youtube_hold import YouTubeHeldError
 from downtify.library import album_covers
 from downtify.tagging import cover_sources, cover_variants
 from downtify.tagging import lyrics as lyrics_mod
@@ -1177,6 +1178,9 @@ class Downloader:
         # Keep YouTube's own audio instead of converting it to the
         # chosen format (see youtube_original_spec).
         self.keep_youtube_original = bool(keep_youtube_original)
+        # Whether YouTube downloads are held (the YouTube cookies are signed
+        # out, sources/ytdlp/youtube_hold.py); the app replaces this.
+        self.youtube_held: Callable[[], bool] = lambda: False
         self.deemix_settings = normalize_settings(deemix_settings)
         self.audio_providers = self._normalize_audio_providers(audio_providers)
         self.slskd_settings = self._normalize_slskd_settings(slskd_settings)
@@ -1327,6 +1331,8 @@ class Downloader:
             known_soundcloud_url = None
 
         youtube_searched = False
+        # A YouTube source was passed over because YouTube is held.
+        youtube_skipped = False
         # One pool per song: slskd's main step fills it, and the backup
         # step after the loop picks from it when every later source found
         # nothing.
@@ -1405,6 +1411,16 @@ class Downloader:
                     'Audio provider slskd: no match for {!r}', song.get('name')
                 )
                 _report(progress_cb, 0.0, 'Trying next source', 'slskd')
+            elif (
+                provider in {'youtube-music', 'youtube'}
+                and self._youtube_is_held()
+            ):
+                # Signed-out cookies get the clean edit: wait instead.
+                if not youtube_skipped:
+                    _note_attempt(
+                        provider, ATTEMPT_SKIPPED, 'cookies_signed_out'
+                    )
+                youtube_skipped = True
             elif provider == 'youtube-music':
                 if known_video_id:
                     return known_video_id, None, provider, None
@@ -1451,7 +1467,17 @@ class Downloader:
             )
             if backup is not None:
                 return None, None, 'slskd', backup
+        if youtube_skipped:
+            raise YouTubeHeldError()
         return None, None, None, None
+
+    def _youtube_is_held(self) -> bool:
+        held = getattr(self, 'youtube_held', None)
+        try:
+            return bool(held()) if held is not None else False
+        except Exception:
+            logger.opt(exception=True).debug('YouTube hold check failed')
+            return False
 
     def _slskd_backup_ready(self, pool: SlskdPool) -> bool:
         """Whether slskd's backup step has a file to try: one of the
@@ -2134,6 +2160,11 @@ class Downloader:
                 return self._download(song, progress, subdir, cancel_check)
             return self._download(song, progress_cb, subdir)
         except DownloadPolicyBlocked:
+            raise
+        except YouTubeHeldError:
+            # Parked, not failed: nothing for the download log, the slskd
+            # miss list or the outage count.
+            _SLSKD_MISS.value = None
             raise
         except Exception as exc:
             chosen = getattr(_ATTEMPTS, 'chosen', None)

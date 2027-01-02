@@ -359,6 +359,15 @@
             <SettingGroup :title="t('settings.youtubeTitle')">
               <YtdlpCard />
               <CookiesCard />
+              <SettingRow
+                :label="t('settings.youtubePauseSignedOut')"
+                :description="t('settings.youtubePauseSignedOutHint')"
+              >
+                <UiSwitch
+                  v-model="s.youtube_pause_when_signed_out"
+                  :aria-label="t('settings.youtubePauseSignedOut')"
+                />
+              </SettingRow>
             </SettingGroup>
           </template>
 

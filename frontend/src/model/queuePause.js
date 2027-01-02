@@ -5,6 +5,8 @@
 // (`paused` is true then too); resuming turns it off. `memory` is the
 // memory guard's say, apart from the pause: `careful` runs fewer
 // downloads at once, `hold` starts none until memory drops.
+// `youtubeHold` says YouTube downloads wait for the cookies (signed
+// out) and how many songs are parked behind it.
 import { computed, reactive, ref } from 'vue'
 
 import API from '/src/model/api'
@@ -15,8 +17,20 @@ const status = reactive({
   state: 'running',
   active: 0,
   memory: 'normal',
+  youtubeHold: { held: false, checking: false, parked: 0 },
 })
 const busy = ref(false)
+
+/** `{held, parked}` from a queue state answer (missing = not held). */
+export function youtubeHoldFrom(data) {
+  const raw = data?.youtube_hold
+  return {
+    held: Boolean(raw?.held),
+    // Held only until the cookies' first check: nothing to say yet.
+    checking: Boolean(raw?.checking),
+    parked: Math.max(0, Number(raw?.parked) || 0),
+  }
+}
 
 function apply(data) {
   if (!data || typeof data !== 'object') return
@@ -27,6 +41,7 @@ function apply(data) {
   status.memory = ['careful', 'hold'].includes(data.memory)
     ? data.memory
     : 'normal'
+  status.youtubeHold = youtubeHoldFrom(data)
 }
 
 export async function refreshQueueState() {
@@ -61,6 +76,8 @@ export function useQueuePause() {
     draining: computed(() => status.state === 'pausing'),
     // The memory guard holds or slows the queue (not a pause).
     memory: computed(() => status.memory),
+    // YouTube downloads wait for the cookies (not a pause).
+    youtubeHold: computed(() => status.youtubeHold),
     pause: () => change(API.pauseQueue),
     resume: () => change(API.resumeQueue),
     refresh: refreshQueueState,

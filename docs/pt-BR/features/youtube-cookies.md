@@ -77,3 +77,14 @@ O Downtify não consegue entrar no Google por você. O Google bloqueia logins po
 ::: warning Trate o arquivo como uma senha
 Um `cookies.txt` contém tokens de sessão ativos da sua conta Google. Qualquer pessoa que consiga lê-lo pode agir como você no YouTube. O Downtify o guarda com permissões só para o dono onde o sistema de arquivos permite e nunca expõe o conteúdo pela API — apenas se há um configurado, seu tamanho e quando mudou. Use uma conta Google descartável se preferir não arriscar a principal.
 :::
+
+## Enquanto estão sem sessão
+
+Sem uma sessão válida, o YouTube só entrega a versão limpa de uma música explícita, com os palavrões bipados ou silenciados. Por isso, enquanto a verificação dos cookies disser *Signed out* (ou *No account*), o Downtify segura os downloads do YouTube em vez de salvar essas versões:
+
+- As músicas que precisam do YouTube Music ou do YouTube **esperam** na fila. Elas liberam a vaga de download, então o slskd, o Deemix e o SoundCloud continuam baixando o resto.
+- Uma música em espera não é uma falha: ela fica fora da aba Failed e da lista Still missing, e um monitoramento simplesmente tenta de novo na próxima verificação.
+- A página Queue mostra quantas músicas estão esperando, e a notificação **YouTube cookies** avisa quando os downloads do YouTube pausam e quando voltam.
+- Assim que os cookies voltam a funcionar (um envio novo, ou a verificação vê uma sessão iniciada), as músicas em espera baixam sozinhas.
+
+Uma verificação que falhou (sem rede) não segura nada, e sem arquivo de cookies o YouTube é usado como antes. Desative em **Settings → Audio sources → Pause YouTube downloads while signed out**.

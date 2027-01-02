@@ -101,6 +101,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # instead of converting it to ``format``; formats to avoid still
     # apply (downloader.youtube_original_spec).
     'keep_youtube_original': False,
+    # While the YouTube cookies are signed out, songs that need YouTube
+    # wait instead of downloading a clean edit (sources/ytdlp/youtube_hold).
+    'youtube_pause_when_signed_out': True,
     'output': '{artists} - {title}.{output-ext}',
     'generate_m3u': True,
     # Save each downloaded song's music video next to it (issue #680,

@@ -142,6 +142,37 @@
       </div>
     </div>
 
+    <div
+      v-if="
+        queuePause.youtubeHold.value.held &&
+        !queuePause.youtubeHold.value.checking
+      "
+      role="status"
+      class="flex items-start gap-3 rounded-[14px] border border-line-2 bg-surface p-4"
+    >
+      <AppIcon name="cookie" :size="20" class="mt-0.5 text-warn" />
+      <div class="min-w-0">
+        <p class="text-sm font-semibold">{{ t('queue.youtubeHoldTitle') }}</p>
+        <p class="mt-0.5 text-[13px] text-muted">
+          <template v-if="queuePause.youtubeHold.value.parked">
+            {{
+              t('queue.youtubeHoldCount', {
+                count: queuePause.youtubeHold.value.parked,
+              })
+            }}
+          </template>
+          {{ t('queue.youtubeHoldBody') }}
+        </p>
+        <RouterLink
+          v-if="auth.isAdmin.value"
+          to="/settings/sources"
+          class="mt-1.5 inline-block text-[13px] font-medium text-accent hover:underline"
+        >
+          {{ t('queue.youtubeHoldOpen') }}
+        </RouterLink>
+      </div>
+    </div>
+
     <YoutubeUpgradeBanner v-if="auth.isAdmin.value" />
 
     <UiTabs :items="tabs" :model-value="tab" />
