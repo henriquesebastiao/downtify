@@ -3,10 +3,16 @@
     :id="id"
     class="flex scroll-mt-20 flex-col rounded-panel border border-line-2 bg-surface md:scroll-mt-24"
   >
-    <div class="flex items-center gap-2 pr-4">
+    <!-- The hover colour sits on the whole header row, with corners one
+         border-width tighter than the panel, so it fills the header edge to
+         edge (and keeps square bottom corners while the section is open). -->
+    <div
+      class="flex items-center gap-2 rounded-[calc(var(--radius-panel)-1px)] pr-4 has-[>button:hover]:bg-surface-2"
+      :class="{ 'rounded-b-none': open }"
+    >
       <button
         type="button"
-        class="flex min-w-0 flex-1 items-center gap-3 rounded-panel px-5 py-4 text-left hover:bg-surface-2"
+        class="flex min-w-0 flex-1 items-center gap-3 rounded-[calc(var(--radius-panel)-1px)] px-5 py-4 text-left"
         :aria-expanded="open"
         :aria-controls="`${id}-body`"
         @click="toggle"
