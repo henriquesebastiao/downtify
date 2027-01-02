@@ -803,8 +803,12 @@ function getAuthStatus() {
   return API.get('/api/auth/status')
 }
 
-function login(username, password) {
-  return API.post('/api/auth/login', { username, password })
+function login(username, password, keepSignedIn = false) {
+  return API.post('/api/auth/login', {
+    username,
+    password,
+    keep_signed_in: keepSignedIn,
+  })
 }
 
 function logout() {
@@ -831,8 +835,26 @@ function setPreferences(prefs) {
   return API.put('/api/me/preferences', prefs)
 }
 
-function signOutEverywhere() {
-  return API.post('/api/me/sign-out-everywhere')
+function listBrowsers() {
+  return API.get('/api/me/sessions')
+}
+
+function keepBrowser(id, keep) {
+  return API.patch(`/api/me/sessions/${encodeURIComponent(id)}`, {
+    keep_signed_in: keep,
+  })
+}
+
+function signOutBrowser(id) {
+  return API.delete(`/api/me/sessions/${encodeURIComponent(id)}`)
+}
+
+/** Everywhere but this browser and the apps with these ids, if told so. */
+function signOutEverywhere({ keepThisBrowser = false, keepDevices = [] } = {}) {
+  return API.post('/api/me/sign-out-everywhere', {
+    keep_this_browser: keepThisBrowser,
+    keep_devices: keepDevices,
+  })
 }
 
 // ── Users and activity (admins) ───────────────────────────────────────
@@ -1891,6 +1913,9 @@ export default {
   renameMe,
   changeMyPassword,
   setPreferences,
+  listBrowsers,
+  keepBrowser,
+  signOutBrowser,
   signOutEverywhere,
   listUsers,
   createUser,

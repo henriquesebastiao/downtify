@@ -3306,6 +3306,18 @@ export default {
     noticeChange: 'Poi cambia la password in Impostazioni → Generali.',
     noticeOk: 'Ho capito',
   },
+  browsers: {
+    group: 'Browser con accesso eseguito',
+    hint: 'Un browser viene scollegato dopo 30 giorni senza utilizzo, a meno che tu non lo mantenga connesso.',
+    current: 'Questo browser',
+    unknown: 'Browser sconosciuto',
+    keep: 'Resta connesso',
+    keepMe: 'Resta connesso',
+    signOutTitle: 'Uscire da {name}?',
+    signOutBody: 'Dovrà accedere di nuovo per usare Downtify.',
+    keepThis: 'Mantieni connesso questo browser',
+    keepApps: 'App da mantenere abbinate',
+  },
   companion: {
     title: 'Companion di Spotify',
     hint: 'Permette ai monitoraggi di seguire la tua versione dei mix personali di Spotify (Daily Mix, Discover Weekly, mix per umore…), non quella generica che Downtify vede senza accesso. Il companion è un’estensione del browser che li legge in un browser in cui hai effettuato l’accesso a Spotify, sul tuo computer o in un container browser sul tuo server. Il tuo accesso a Spotify resta in quel browser.',
@@ -3539,9 +3551,9 @@ export default {
     ownedBy: 'di {name}',
     signOutGroup: 'Uscita',
     signOutEverywhereHint:
-      'Scollega tutte le tue app ed esce da tutti i browser in cui hai effettuato l’accesso, compreso questo.',
+      'Scollega le tue app ed esce dai tuoi browser. Scegli tu cosa mantenere.',
     signOutEverywhereBody:
-      'Dovrai abbinare di nuovo le tue app e accedere di nuovo in ogni browser.',
+      'Ciò che non mantieni dovrà accedere o essere abbinato di nuovo.',
     androidGroup: 'Downtify per Android',
     androidHint:
       'Un’app che sfoglia e riproduce la tua libreria direttamente da questo server.',

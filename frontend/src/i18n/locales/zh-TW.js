@@ -3097,6 +3097,18 @@ export default {
     noticeChange: '之後請在「設定 → 一般」變更密碼。',
     noticeOk: '知道了',
   },
+  browsers: {
+    group: '已登入的瀏覽器',
+    hint: '瀏覽器 30 天未使用後會登出，除非您讓它保持登入。',
+    current: '此瀏覽器',
+    unknown: '未知的瀏覽器',
+    keep: '保持登入',
+    keepMe: '保持登入狀態',
+    signOutTitle: '要登出 {name} 嗎？',
+    signOutBody: '它需要重新登入才能使用 Downtify。',
+    keepThis: '讓此瀏覽器保持登入',
+    keepApps: '保持配對的應用程式',
+  },
   companion: {
     title: 'Spotify 夥伴擴充功能',
     hint: '讓監控跟隨你自己的 Spotify 個人混音（Daily Mix、Discover Weekly、心情混音等），而不是 Downtify 未登入時看到的通用版本。夥伴擴充功能是一個瀏覽器擴充功能，在你已登入 Spotify 的瀏覽器（你的電腦，或伺服器上的瀏覽器容器）裡讀取它們。你的 Spotify 登入只留在那個瀏覽器裡。',
@@ -3322,9 +3334,8 @@ export default {
     ownedBy: '屬於 {name}',
     signOutGroup: '登出',
     signOutEverywhereHint:
-      '取消配對你的所有應用程式，並登出你已登入的所有瀏覽器，包含這一個。',
-    signOutEverywhereBody:
-      '你已配對的應用程式必須重新配對，每個瀏覽器也都要重新登入。',
+      '取消應用程式配對並登出所有瀏覽器。您可以選擇保留哪些。',
+    signOutEverywhereBody: '未保留的項目需要重新登入或配對。',
     androidGroup: 'Downtify for Android',
     androidHint: '直接從這台伺服器瀏覽和播放媒體庫的應用程式。',
     androidBody:

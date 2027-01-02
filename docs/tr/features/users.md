@@ -116,7 +116,9 @@ Bir şarkıyı silmek onu herkes için diskten kaldırır, bu yüzden onu indire
 
 **Genel**’in geri kalanı — tema, dil, oynatıcıda sözleri gösterme, arama sonuçlarında albümler — **sizindir**: oturum açtığınız her tarayıcıda hesabınızı izler ve başkası için hiçbir şeyi değiştirmez.
 
-**Ayarlar → Uygulamalar**, hesabınıza eşleştirilmiş telefonları listeler (yönetici herkesinkini, sahipleriyle birlikte görür). **Her yerden çıkış yap**, uygulamalarınızın eşleştirmesini kaldırır ve sizi her tarayıcıdan çıkarır.
+**Ayarlar → Uygulamalar**, hesabınıza eşleştirilmiş telefonları listeler (yönetici herkesinkini, sahipleriyle birlikte görür). **Her yerden çıkış yap**, uygulamalarınızın eşleştirmesini kaldırır ve sizi her tarayıcıdan çıkarır. Bu tarayıcıyı ve bazı uygulamalarınızı tutmayı seçebilirsiniz.
+
+Aynı sayfa **oturumunuzun açık olduğu tarayıcıları**, her birinin en son ne zaman ve hangi adresten kullanıldığını gösterir ve tek tek çıkış yapmanızı sağlar. Bir tarayıcı 30 gün kullanılmazsa çıkış yapar. Siz çıkış yapana kadar oturumun açık kalması için giriş yaparken **Oturumumu açık tut** seçeneğini veya tarayıcının yanındaki **Oturumu açık tut** seçeneğini açın. Bunu yalnızca kendi cihazlarınızda kullanın. Eşleştirilmiş veya parolanızla giriş yapmış bir uygulamanın oturumu, eşleştirmesini kaldırana kadar hep açık kalır.
 
 ## Kullanıcıları yönetme
 

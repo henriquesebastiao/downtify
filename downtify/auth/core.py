@@ -61,6 +61,7 @@ from collections import deque
 from collections.abc import (
     Awaitable,
     Callable,
+    Collection,
     Iterable,
     Iterator,
     MutableMapping,
@@ -103,6 +104,11 @@ def allows(held: str, needed: str) -> bool:
 SESSION_COOKIE = 'downtify_session'
 #: How long a web session lasts without being used.
 SESSION_TTL = timedelta(days=30)
+#: The expiry of a web session told to stay signed in.
+SESSION_KEPT = datetime(9999, 1, 1, tzinfo=timezone.utc)
+#: How long its cookie is asked to last (browsers allow no more); every
+#: visit asks again.
+SESSION_KEPT_COOKIE = timedelta(days=400)
 #: A web session's expiry is pushed back at most this often.
 SESSION_TOUCH_INTERVAL = timedelta(hours=1)
 #: A device's last-seen time and IP are written at most this often.
@@ -583,8 +589,14 @@ class AuthStore:
     # Web sessions
 
     def create_session(
-        self, user_id: int, ip: str = '', user_agent: str = ''
+        self,
+        user_id: int,
+        ip: str = '',
+        user_agent: str = '',
+        keep: bool = False,
     ) -> str:
+        """A new web session's token. *keep*: it has no expiry."""
+
         token = secrets.token_urlsafe(32)
         now = _now()
         with self._connect() as conn:
@@ -596,7 +608,7 @@ class AuthStore:
                 (
                     _sha256(token),
                     _iso(now),
-                    _iso(now + SESSION_TTL),
+                    _iso(SESSION_KEPT if keep else now + SESSION_TTL),
                     _iso(now),
                     ip[:64],
                     user_agent[:200],
@@ -634,12 +646,13 @@ class AuthStore:
                 return None
             touched = _parse(row['touched_at'])
             if touched is None or now - touched >= SESSION_TOUCH_INTERVAL:
+                if expires < SESSION_KEPT:
+                    expires = now + SESSION_TTL
                 conn.execute(
                     'UPDATE auth_sessions SET expires_at = ?, touched_at = ? '
                     'WHERE id_hash = ?',
-                    (_iso(now + SESSION_TTL), _iso(now), key),
+                    (_iso(expires), _iso(now), key),
                 )
-                expires = now + SESSION_TTL
         user = public_user(row)
         self._signed_in.put(
             's:' + key,
@@ -680,6 +693,11 @@ class AuthStore:
             count = conn.execute('DELETE FROM auth_sessions').rowcount
         self._signed_in.clear()
         return count
+
+    def forget_checked(self) -> None:
+        """Check every credential against the database again."""
+
+        self._signed_in.clear()
 
     def end_user_sessions(self, user_id: int, keep: str = '') -> int:
         """Sign *user_id* out of every browser but the one with the
@@ -841,10 +859,17 @@ class AuthStore:
         self._signed_in.clear()
         return revoked
 
-    def revoke_user(self, user_id: int, keep_session: str = '') -> list[str]:
-        """Sign *user_id* out everywhere - every paired device and every
-        browser but *keep_session*. The ids of the devices unpaired."""
+    def revoke_user(
+        self,
+        user_id: int,
+        keep_session: str = '',
+        keep_devices: Collection[str] = (),
+    ) -> list[str]:
+        """Sign *user_id* out everywhere - every paired device but
+        *keep_devices* and every browser but *keep_session*. The ids of
+        the devices unpaired."""
 
+        now = _iso(_now())
         with self._connect() as conn:
             ids = [
                 row['id']
@@ -853,12 +878,13 @@ class AuthStore:
                     'AND revoked_at IS NULL',
                     (user_id,),
                 ).fetchall()
+                if row['id'] not in keep_devices
             ]
-            conn.execute(
-                'UPDATE auth_devices SET revoked_at = ? WHERE user_id = ? '
-                'AND revoked_at IS NULL',
-                (_iso(_now()), user_id),
-            )
+            for device_id in ids:
+                conn.execute(
+                    'UPDATE auth_devices SET revoked_at = ? WHERE id = ?',
+                    (now, device_id),
+                )
         self.end_user_sessions(user_id, keep_session)
         return ids
 

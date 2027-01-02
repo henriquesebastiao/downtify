@@ -116,7 +116,9 @@ Supprimer un morceau le retire du disque pour tout le monde, donc cela suit celu
 
 Le reste de **Général** — thème, langue, affichage des paroles dans le lecteur, albums dans les résultats de recherche — est **à vous** : il vous suit dans chaque navigateur où vous vous connectez, et ne change rien pour personne d’autre.
 
-**Paramètres → Applications** liste les téléphones associés à votre compte (un admin voit ceux de tout le monde, avec leur propriétaire). **Se déconnecter partout** dissocie vos applications et vous déconnecte de tous les navigateurs.
+**Paramètres → Applications** liste les téléphones associés à votre compte (un admin voit ceux de tout le monde, avec leur propriétaire). **Se déconnecter partout** dissocie vos applications et vous déconnecte de tous les navigateurs. Vous pouvez choisir de garder ce navigateur et certaines de vos applications.
+
+La même page montre les **navigateurs où vous êtes connecté**, quand et depuis quelle adresse chacun a servi pour la dernière fois, et permet de les déconnecter un par un. Un navigateur est déconnecté après 30 jours sans utilisation. Pour rester connecté jusqu’à ce que vous vous déconnectiez vous-même, activez **Rester connecté** à la connexion ou à côté du navigateur. Ne le faites que sur vos propres appareils. Une application associée, ou connectée avec votre mot de passe, reste toujours connectée jusqu’à ce que vous la dissociiez.
 
 ## Gérer les utilisateurs
 

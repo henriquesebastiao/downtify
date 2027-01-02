@@ -150,20 +150,12 @@
       </ul>
     </SettingGroup>
 
-    <!-- Signing out -->
-    <SettingGroup
+    <!-- Signed-in browsers, and signing out -->
+    <BrowsersSettings
       v-if="!auth.authDisabled.value"
-      :title="t('apps.signOutGroup')"
-    >
-      <SettingRow
-        :label="t('apps.signOutEverywhere')"
-        :description="t('apps.signOutEverywhereHint')"
-      >
-        <UiButton variant="danger" icon="lock" @click="signOutEverywhere">
-          {{ t('apps.signOutEverywhereButton') }}
-        </UiButton>
-      </SettingRow>
-    </SettingGroup>
+      :devices="devices"
+      @signed-out="loadDevices"
+    />
 
     <!-- Pairing -->
     <UiModal
@@ -219,7 +211,7 @@
 <script setup>
 // Settings > Apps: the server's name (an admin changes it), your paired
 // apps - everyone's, for an admin - and pairing a new one to your
-// account, and signing out everywhere. See downtify/auth/core.py.
+// account, and your signed-in browsers. See downtify/auth/core.py.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '../ui/AppIcon.vue'
 import UiButton from '../ui/UiButton.vue'
@@ -229,6 +221,7 @@ import UiSkeleton from '../ui/UiSkeleton.vue'
 import UiSkeletonRows from '../ui/UiSkeletonRows.vue'
 import SettingGroup from './SettingGroup.vue'
 import SettingRow from './SettingRow.vue'
+import BrowsersSettings from './BrowsersSettings.vue'
 import AurralSettings from './AurralSettings.vue'
 import ListenBrainzSettings from './ListenBrainzSettings.vue'
 import SubsonicSettings from './SubsonicSettings.vue'
@@ -403,22 +396,6 @@ function closePairing() {
   pairingOpen.value = false
   pairing.value = null
   stopTimers()
-}
-
-async function signOutEverywhere() {
-  const ok = await ui.confirm({
-    title: t('apps.signOutEverywhereTitle'),
-    body: t('apps.signOutEverywhereBody'),
-    confirmLabel: t('apps.signOutEverywhereButton'),
-    danger: true,
-  })
-  if (!ok) return
-  try {
-    await API.signOutEverywhere()
-    window.location.reload()
-  } catch (err) {
-    ui.toast(errorOf(err), { kind: 'error' })
-  }
 }
 
 onMounted(() => {

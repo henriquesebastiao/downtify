@@ -19,7 +19,7 @@ Endpoints served by the other routers of this package:
   ``api_version``, ``require_sign_in`` (always true), capabilities) and
   ``PATCH /api/server`` (``{name}``) - see ``downtify/web/routes/auth.py``
 * ``GET  /api/auth/status``, ``POST /api/auth/login`` (``{username,
-  password}``), ``POST /api/auth/logout`` (signing in), ``GET|PATCH|DELETE
+  password, keep_signed_in?}``), ``POST /api/auth/logout`` (signing in), ``GET|PATCH|DELETE
   /api/auth/devices[/{id}]`` (your paired apps; everyone's for an admin),
   ``POST /api/auth/revoke-all`` (everyone signed out), ``POST
   /api/auth/pairing``, ``GET|DELETE /api/auth/pairing/{id}``, ``POST
@@ -27,8 +27,10 @@ Endpoints served by the other routers of this package:
   signs in: ``{username, password, device_name, platform}``) and ``POST
   /api/auth/ws-ticket`` - see ``downtify/auth/core.py`` for who may call what
 * ``GET|PATCH /api/me``, ``PUT /api/me/password``, ``GET|PUT
-  /api/me/preferences``, ``POST /api/me/sign-out-everywhere`` (your
-  account), ``GET|POST /api/users``, ``PATCH|DELETE /api/users/{id}``
+  /api/me/preferences``, ``GET /api/me/sessions``, ``PATCH|DELETE
+  /api/me/sessions/{id}`` (your signed-in browsers), ``POST
+  /api/me/sign-out-everywhere`` (``{keep_this_browser?,
+  keep_devices?}``) (your account), ``GET|POST /api/users``, ``PATCH|DELETE /api/users/{id}``
   (admins), ``GET /api/activity``, ``GET /api/activity/now`` (admins) and
   ``POST /api/activity/playback`` (players report what they play, with
   their queue), ``GET /api/playback/sessions`` (the signed-in user's own

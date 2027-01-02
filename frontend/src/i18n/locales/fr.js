@@ -3331,6 +3331,18 @@ export default {
     noticeChange: 'Changez ensuite le mot de passe dans Réglages → Général.',
     noticeOk: 'Compris',
   },
+  browsers: {
+    group: 'Navigateurs connectés',
+    hint: 'Un navigateur est déconnecté après 30 jours sans utilisation, sauf si vous le gardez connecté.',
+    current: 'Ce navigateur',
+    unknown: 'Navigateur inconnu',
+    keep: 'Rester connecté',
+    keepMe: 'Rester connecté',
+    signOutTitle: 'Se déconnecter de {name} ?',
+    signOutBody: 'Il devra se reconnecter pour utiliser Downtify.',
+    keepThis: 'Garder ce navigateur connecté',
+    keepApps: 'Apps à garder associées',
+  },
   companion: {
     title: 'Compagnon Spotify',
     hint: "Fait suivre aux surveillances votre propre version des mix personnels de Spotify (Daily Mix, Discover Weekly, mix d'humeur…), pas la version générique que Downtify voit sans être connecté. Le compagnon est une extension de navigateur qui les lit dans un navigateur connecté à votre compte Spotify, sur votre ordinateur ou dans un conteneur de navigateur sur votre serveur. Votre connexion Spotify reste dans ce navigateur.",
@@ -3570,9 +3582,9 @@ export default {
     ownedBy: 'de {name}',
     signOutGroup: 'Déconnexion',
     signOutEverywhereHint:
-      'Dissocie toutes vos applis et vous déconnecte de tous vos navigateurs, y compris celui-ci.',
+      'Dissocie vos apps et déconnecte vos navigateurs. Vous choisissez ce qui reste.',
     signOutEverywhereBody:
-      'Vos applis devront être associées à nouveau, et vous devrez vous reconnecter dans chaque navigateur.',
+      'Ce que vous ne gardez pas devra se reconnecter ou être associé à nouveau.',
     androidGroup: 'Downtify pour Android',
     androidHint:
       'Une appli qui parcourt et lit votre bibliothèque directement depuis ce serveur.',

@@ -23,16 +23,19 @@ from __future__ import annotations
 
 import asyncio
 import math
+from collections.abc import Collection
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from loguru import logger
 
+from downtify.auth import browsers
 from downtify.auth.activity import (
     KINDS,
     clean_queue,
     clean_track,
     clean_volume,
+    describe_user_agent,
     track_label,
 )
 from downtify.auth.core import (
@@ -99,17 +102,19 @@ def _bad(exc: UserError) -> HTTPException:
     return HTTPException(status_code=400, detail=str(exc))
 
 
-async def _sign_out_user(user_id: int, keep_session: str = '') -> None:
-    """Unpair *user_id*'s devices and end their sessions but
-    *keep_session*, closing their sockets."""
+async def _sign_out_user(
+    user_id: int, keep_session: str = '', keep_devices: Collection[str] = ()
+) -> None:
+    """Unpair *user_id*'s devices but *keep_devices* and end their
+    sessions but *keep_session*, closing their sockets (what stays
+    signed in connects again)."""
 
     devices = await asyncio.to_thread(
-        _store().revoke_user, user_id, keep_session
+        _store().revoke_user, user_id, keep_session, keep_devices
     )
     for device_id in devices:
         await app_state.state.connections.close_device(device_id)
-    if not keep_session:
-        await app_state.state.connections.close_user(user_id)
+    await app_state.state.connections.close_user(user_id)
 
 
 # ── You ─────────────────────────────────────────────────────────────────
@@ -215,18 +220,83 @@ async def set_my_preferences(request: Request) -> dict[str, Any]:
     )
 
 
+@router.get('/api/me/sessions')
+def list_my_sessions(request: Request) -> list[dict[str, Any]]:
+    """The browsers you're signed in to, last used first: ``{id, name,
+    current, created_at, last_seen_at, last_ip, keep_signed_in}``."""
+
+    _accounts_on()
+    me = _me(request)
+    sessions = browsers.listing(
+        _store(), me.user_id, session_cookie(request.scope)
+    )
+    for session in sessions:
+        session['name'] = describe_user_agent(session.pop('user_agent'))
+    return sessions
+
+
+@router.patch('/api/me/sessions/{session_id}')
+async def update_my_session(
+    session_id: str, request: Request
+) -> dict[str, Any]:
+    """Keep one of your browsers signed in until it's signed out, or not:
+    ``{keep_signed_in}``."""
+
+    _accounts_on()
+    me = _me(request)
+    keep = (await _json(request)).get('keep_signed_in')
+    if not isinstance(keep, bool):
+        raise HTTPException(
+            status_code=400, detail='keep_signed_in must be true or false'
+        )
+    if not await asyncio.to_thread(
+        browsers.keep, _store(), me.user_id, session_id, keep
+    ):
+        raise HTTPException(status_code=404, detail='Browser not found')
+    return {'id': session_id, 'keep_signed_in': keep}
+
+
+@router.delete('/api/me/sessions/{session_id}')
+async def end_my_session(session_id: str, request: Request) -> dict[str, Any]:
+    """Sign one of your browsers out."""
+
+    _accounts_on()
+    me = _me(request)
+    if not await asyncio.to_thread(
+        browsers.end, _store(), me.user_id, session_id
+    ):
+        raise HTTPException(status_code=404, detail='Browser not found')
+    # Sockets don't know their session: close them all, and the ones
+    # still signed in connect again.
+    await app_state.state.connections.close_user(me.user_id)
+    return {'id': session_id, 'signed_out': True}
+
+
 @router.post('/api/me/sign-out-everywhere')
 async def sign_out_everywhere(
     request: Request, response: Response
 ) -> dict[str, Any]:
     """Unpair every app of yours and sign out every browser of yours,
-    this one included."""
+    this one included. ``{keep_this_browser, keep_devices}`` (both
+    optional) leaves out this browser and the apps with those ids."""
 
     _accounts_on()
     me = _me(request)
-    await _sign_out_user(me.user_id)
+    payload = await _json(request)
+    keep = (
+        session_cookie(request.scope)
+        if payload.get('keep_this_browser') is True
+        else ''
+    )
+    devices = payload.get('keep_devices')
+    await _sign_out_user(
+        me.user_id,
+        keep,
+        [str(d) for d in devices] if isinstance(devices, list) else (),
+    )
     app_state.state.now_playing.forget_user(me.user_id)
-    response.delete_cookie(SESSION_COOKIE, path='/')
+    if not keep:
+        response.delete_cookie(SESSION_COOKIE, path='/')
     logger.info('User {} signed out everywhere', me.username)
     return {'revoked': True}
 

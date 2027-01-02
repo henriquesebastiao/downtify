@@ -29,6 +29,7 @@
           autocomplete="current-password"
           :error="error"
         />
+        <UiSwitch v-model="keep" :label="t('browsers.keepMe')" />
         <UiButton
           type="submit"
           variant="primary"
@@ -110,6 +111,7 @@ import AppLogo from '../ui/AppLogo.vue'
 import UiButton from '../ui/UiButton.vue'
 import UiInput from '../ui/UiInput.vue'
 import UiModal from '../ui/UiModal.vue'
+import UiSwitch from '../ui/UiSwitch.vue'
 import { useAuth } from '/src/model/auth'
 import { useI18n } from '/src/i18n'
 
@@ -117,6 +119,7 @@ const { t } = useI18n()
 const auth = useAuth()
 const username = ref('')
 const password = ref('')
+const keep = ref(false)
 const busy = ref(false)
 const oidcBusy = ref(false)
 const error = ref('')
@@ -153,7 +156,11 @@ async function submit() {
   if (!username.value.trim() || !password.value || busy.value) return
   busy.value = true
   error.value = ''
-  const result = await auth.signIn(username.value.trim(), password.value)
+  const result = await auth.signIn(
+    username.value.trim(),
+    password.value,
+    keep.value
+  )
   if (result !== true) {
     if (result === 'Wrong username or password')
       error.value = t('auth.wrongPassword')

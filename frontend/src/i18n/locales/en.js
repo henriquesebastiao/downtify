@@ -3217,6 +3217,18 @@ export default {
     noticeChange: 'Then change the password in Settings → General.',
     noticeOk: 'Got it',
   },
+  browsers: {
+    group: 'Signed-in browsers',
+    hint: 'A browser is signed out after 30 days without use, unless you keep it signed in.',
+    current: 'This browser',
+    unknown: 'Unknown browser',
+    keep: 'Keep signed in',
+    keepMe: 'Keep me signed in',
+    signOutTitle: 'Sign out of {name}?',
+    signOutBody: 'It has to sign in again to use Downtify.',
+    keepThis: 'Keep this browser signed in',
+    keepApps: 'Apps to keep paired',
+  },
   companion: {
     title: 'Spotify companion',
     hint: "Lets watches follow your own version of Spotify's personal mixes (Daily Mix, Discover Weekly, mood mixes…), not the generic one Downtify sees signed out. The companion is a browser extension that reads them in a browser you're signed in to Spotify in, on your computer or in a browser container on your server. Your Spotify sign-in stays in that browser.",
@@ -3448,9 +3460,9 @@ export default {
     ownedBy: '{name}’s',
     signOutGroup: 'Signing out',
     signOutEverywhereHint:
-      'Unpairs every app of yours and signs out every browser you’re signed in to, this one too.',
+      'Unpairs your apps and signs out your browsers. You choose what to keep.',
     signOutEverywhereBody:
-      'Your paired apps have to be paired again, and you’ll have to sign in again in every browser.',
+      'What you don’t keep has to sign in or be paired again.',
     androidGroup: 'Downtify for Android',
     androidHint:
       'An app that browses and plays your library straight from this server.',

@@ -3234,6 +3234,18 @@ export default {
     noticeChange: '로그인 후 설정 → 일반에서 비밀번호를 변경하세요.',
     noticeOk: '확인',
   },
+  browsers: {
+    group: '로그인된 브라우저',
+    hint: '로그인 유지를 켜지 않으면 30일 동안 사용하지 않은 브라우저는 로그아웃됩니다.',
+    current: '이 브라우저',
+    unknown: '알 수 없는 브라우저',
+    keep: '로그인 유지',
+    keepMe: '로그인 상태 유지',
+    signOutTitle: '{name}에서 로그아웃하시겠습니까?',
+    signOutBody: 'Downtify를 사용하려면 다시 로그인해야 합니다.',
+    keepThis: '이 브라우저는 로그인 유지',
+    keepApps: '연결을 유지할 앱',
+  },
   companion: {
     title: 'Spotify 동반 확장',
     hint: 'Downtify가 로그인 없이 보는 일반 버전이 아니라, Spotify 개인 믹스(Daily Mix, Discover Weekly, 기분 믹스…)의 내 버전을 모니터링이 따라가게 합니다. 동반 확장은 Spotify에 로그인한 브라우저(내 컴퓨터 또는 서버의 브라우저 컨테이너)에서 믹스를 읽는 브라우저 확장입니다. Spotify 로그인은 그 브라우저에만 남습니다.',
@@ -3465,9 +3477,9 @@ export default {
     ownedBy: '소유자: {name}',
     signOutGroup: '로그아웃',
     signOutEverywhereHint:
-      '현재 브라우저를 포함해 로그인된 모든 웹 브라우저에서 로그아웃하고 연결된 모든 전용 앱과의 연동을 해제합니다.',
+      '앱 연결을 해제하고 브라우저에서 로그아웃합니다. 유지할 항목은 직접 선택합니다.',
     signOutEverywhereBody:
-      '연결된 전용 앱을 다시 페어링해야 하며, 모든 브라우저에서 다시 로그인해야 합니다.',
+      '유지하지 않은 항목은 다시 로그인하거나 연결해야 합니다.',
     androidGroup: 'Android용 Downtify',
     androidHint:
       '서버 라이브러리를 스마트폰에서 바로 탐색하고 재생할 수 있는 모바일 앱입니다.',

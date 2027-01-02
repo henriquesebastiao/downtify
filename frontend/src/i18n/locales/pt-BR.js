@@ -3281,6 +3281,18 @@ export default {
     noticeChange: 'Depois, troque a senha em Configurações → Geral.',
     noticeOk: 'Entendi',
   },
+  browsers: {
+    group: 'Navegadores conectados',
+    hint: 'Um navegador sai da conta após 30 dias sem uso, a menos que você o mantenha conectado.',
+    current: 'Este navegador',
+    unknown: 'Navegador desconhecido',
+    keep: 'Manter conectado',
+    keepMe: 'Continuar conectado',
+    signOutTitle: 'Sair de {name}?',
+    signOutBody: 'Ele terá que entrar de novo para usar o Downtify.',
+    keepThis: 'Manter este navegador conectado',
+    keepApps: 'Apps que continuam pareados',
+  },
   companion: {
     title: 'Companheiro do Spotify',
     hint: 'Faz os monitoramentos seguirem a sua própria versão dos mixes pessoais do Spotify (Daily Mix, Discover Weekly, mixes de humor…), e não a genérica que o Downtify vê sem login. O companheiro é uma extensão de navegador que os lê num navegador conectado ao seu Spotify, no seu computador ou num contêiner de navegador no seu servidor. O seu login do Spotify fica nesse navegador.',
@@ -3517,9 +3529,9 @@ export default {
     ownedBy: 'de {name}',
     signOutGroup: 'Sair',
     signOutEverywhereHint:
-      'Despareia todos os seus apps e sai de todos os navegadores em que você entrou, inclusive este.',
+      'Despareia seus apps e sai dos seus navegadores. Você escolhe o que manter.',
     signOutEverywhereBody:
-      'Seus apps pareados vão precisar ser pareados de novo, e você vai precisar entrar de novo em cada navegador.',
+      'O que você não mantiver terá que entrar ou ser pareado de novo.',
     androidGroup: 'Downtify para Android',
     androidHint:
       'Um app que navega e toca sua biblioteca direto deste servidor.',

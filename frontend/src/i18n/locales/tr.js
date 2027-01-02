@@ -3248,6 +3248,18 @@ export default {
     noticeChange: 'Ardından parolayı Ayarlar → Genel bölümünden değiştirin.',
     noticeOk: 'Anladım',
   },
+  browsers: {
+    group: 'Oturumu açık tarayıcılar',
+    hint: 'Oturumunu açık tutmadığınız bir tarayıcı, 30 gün kullanılmazsa çıkış yapar.',
+    current: 'Bu tarayıcı',
+    unknown: 'Bilinmeyen tarayıcı',
+    keep: 'Oturumu açık tut',
+    keepMe: 'Oturumumu açık tut',
+    signOutTitle: '{name} oturumundan çıkılsın mı?',
+    signOutBody: 'Downtify’ı kullanmak için yeniden giriş yapması gerekir.',
+    keepThis: 'Bu tarayıcının oturumunu açık tut',
+    keepApps: 'Eşleştirilmiş kalacak uygulamalar',
+  },
   companion: {
     title: 'Spotify yardımcısı',
     hint: "İzlemelerin, Downtify'ın girişsiz gördüğü genel sürümü değil, Spotify'ın kişisel mixlerinin (Daily Mix, Discover Weekly, ruh hali mixleri…) senin sürümünü takip etmesini sağlar. Yardımcı, Spotify'a giriş yaptığın bir tarayıcıda (bilgisayarında ya da sunucundaki bir tarayıcı konteynerinde) bunları okuyan bir tarayıcı uzantısıdır. Spotify girişin o tarayıcıda kalır.",
@@ -3483,9 +3495,9 @@ export default {
     ownedBy: '{name} kullanıcısının',
     signOutGroup: 'Çıkış',
     signOutEverywhereHint:
-      'Tüm uygulamalarınızın eşleşmesini kaldırır ve bu dahil giriş yaptığınız tüm tarayıcılardan çıkış yapar.',
+      'Uygulamalarınızın eşleştirmesini kaldırır ve tarayıcılarınızdan çıkış yapar. Nelerin kalacağını siz seçersiniz.',
     signOutEverywhereBody:
-      'Uygulamalarınızı yeniden eşlemeniz ve her tarayıcıda yeniden giriş yapmanız gerekecek.',
+      'Tutmadıklarınızın yeniden giriş yapması veya eşleştirilmesi gerekir.',
     androidGroup: 'Android için Downtify',
     androidHint:
       'Kitaplığınıza doğrudan bu sunucudan göz atıp çalan bir uygulama.',

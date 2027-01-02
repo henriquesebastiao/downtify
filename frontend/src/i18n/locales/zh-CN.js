@@ -3064,6 +3064,18 @@ export default {
     noticeChange: '然后在“设置 → 常规”中更改密码。',
     noticeOk: '知道了',
   },
+  browsers: {
+    group: '已登录的浏览器',
+    hint: '浏览器 30 天未使用后会退出登录，除非您让它保持登录。',
+    current: '此浏览器',
+    unknown: '未知浏览器',
+    keep: '保持登录',
+    keepMe: '保持登录状态',
+    signOutTitle: '退出 {name}？',
+    signOutBody: '它需要重新登录才能使用 Downtify。',
+    keepThis: '让此浏览器保持登录',
+    keepApps: '保持配对的应用',
+  },
   companion: {
     title: 'Spotify 伴侣扩展',
     hint: '让监控跟随你自己的 Spotify 个人混音（Daily Mix、Discover Weekly、心情混音等），而不是 Downtify 未登录时看到的通用版本。伴侣扩展是一个浏览器扩展，在你已登录 Spotify 的浏览器（你的电脑，或服务器上的浏览器容器）里读取它们。你的 Spotify 登录只留在那个浏览器里。',
@@ -3287,9 +3299,8 @@ export default {
       '所有用户可播放音乐库的手机和其他设备。你配对的应用属于你的账户。',
     ownedBy: '属于 {name}',
     signOutGroup: '退出登录',
-    signOutEverywhereHint:
-      '取消你所有应用的配对，并退出你已登录的所有浏览器，包括当前浏览器。',
-    signOutEverywhereBody: '已配对的应用需重新配对，所有浏览器也需重新登录。',
+    signOutEverywhereHint: '取消应用配对并退出所有浏览器。您可以选择保留哪些。',
+    signOutEverywhereBody: '未保留的项目需要重新登录或配对。',
     androidGroup: 'Downtify Android 版',
     androidHint: '直接从此服务器浏览和播放音乐库的应用。',
     androidBody:

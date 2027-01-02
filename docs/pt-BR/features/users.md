@@ -116,7 +116,9 @@ Excluir uma música a tira do disco para todos, então segue quem a baixou. Um a
 
 O resto de **Geral** — tema, idioma, mostrar letras no player, álbuns nos resultados de pesquisa — é **seu**: acompanha a sua conta em todo navegador em que você entra e não muda nada para ninguém mais.
 
-**Configurações → Apps** lista os celulares pareados à sua conta (um admin vê os de todos, com o dono). **Sair de todos os lugares** desparea seus apps e desconecta você de todos os navegadores.
+**Configurações → Apps** lista os celulares pareados à sua conta (um admin vê os de todos, com o dono). **Sair de todos os lugares** desparea seus apps e desconecta você de todos os navegadores. Você pode escolher manter este navegador e alguns dos seus apps.
+
+A mesma página mostra os **navegadores em que você entrou**, quando e de qual endereço cada um foi usado pela última vez, e permite sair deles um por um. Um navegador sai da conta após 30 dias sem uso. Para continuar conectado até você mesmo sair, ative **Continuar conectado** ao entrar ou **Manter conectado** ao lado do navegador. Use isso apenas em dispositivos seus. Um app pareado, ou que entrou com a sua senha, continua sempre conectado até você despareá-lo.
 
 ## Gerenciando usuários
 

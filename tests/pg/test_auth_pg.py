@@ -7,8 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from downtify.auth import browsers
 from downtify.auth.core import (
     DEVICE_TOUCH_INTERVAL,
+    SESSION_KEPT,
+    SESSION_KEPT_COOKIE,
     SESSION_TTL,
     TOKEN_PREFIX,
     AuthStore,
@@ -259,3 +262,91 @@ def test_the_token_cache_is_served_then_dropped_on_change(
     store.users.delete(uid)
     assert store.session_user(token) is None
     assert store.verify_device_token(device_token) is None
+
+
+# ── Signed-in browsers (downtify.auth.browsers) ──
+
+
+def _expiry(db: Database, token: str) -> datetime:
+    (row,) = query(
+        db,
+        'SELECT expires_at FROM auth_sessions WHERE id_hash = ?',
+        _sha256(token),
+    )
+    return _parse(row['expires_at'])
+
+
+def test_a_kept_session_has_no_expiry(backend_db, tmp_path) -> None:
+    store = _store(backend_db, tmp_path)
+    uid = _user(store)
+    token = store.create_session(uid, keep=True)
+    assert _expiry(backend_db, token) == SESSION_KEPT
+
+    # Used again after a year: neither ended nor cut back to 30 days.
+    execute(backend_db, 'UPDATE auth_sessions SET touched_at = ?', OLD)
+    store.forget_checked()
+    assert store.session_user(token)['id'] == uid
+    assert _expiry(backend_db, token) == SESSION_KEPT
+    assert browsers.renew(store, token) == SESSION_KEPT_COOKIE
+    assert _expiry(backend_db, token) == SESSION_KEPT
+
+
+def test_renewing_pushes_an_ordinary_session_back(
+    backend_db, tmp_path
+) -> None:
+    store = _store(backend_db, tmp_path)
+    uid = _user(store)
+    token = store.create_session(uid, '10.0.0.1')
+    soon = _iso(_now() + timedelta(days=1))
+    execute(backend_db, 'UPDATE auth_sessions SET expires_at = ?', soon)
+
+    assert browsers.renew(store, token, '10.0.0.2') == SESSION_TTL
+    assert _expiry(backend_db, token) > _now() + timedelta(days=29)
+    assert browsers.listing(store, uid)[0]['last_ip'] == '10.0.0.2'
+
+    execute(backend_db, 'UPDATE auth_sessions SET expires_at = ?', OLD)
+    assert browsers.renew(store, token) is None
+    assert browsers.listing(store, uid) == []
+    assert browsers.renew(store, 'not-a-session') is None
+
+
+def test_browsers_are_listed_kept_and_ended(backend_db, tmp_path) -> None:
+    store = _store(backend_db, tmp_path)
+    uid, other = _user(store), _user(store, 'joao')
+    here = store.create_session(uid)
+    there = store.create_session(uid)
+    store.create_session(other)
+
+    listed = browsers.listing(store, uid, here)
+    assert len(listed) == 2
+    assert [b['current'] for b in listed].count(True) == 1
+    away = next(b['id'] for b in listed if not b['current'])
+
+    assert not browsers.keep(store, other, away, True)
+    assert browsers.keep(store, uid, away, True)
+    assert _expiry(backend_db, there) == SESSION_KEPT
+    assert browsers.keep(store, uid, away, False)
+    assert _expiry(backend_db, there) < _now() + timedelta(days=31)
+
+    assert not browsers.end(store, other, away)
+    assert store.session_user(there) is not None
+    assert browsers.end(store, uid, away)
+    assert store.session_user(there) is None
+    assert store.session_user(here) is not None
+
+
+def test_signing_out_everywhere_keeps_what_it_is_told(
+    backend_db, tmp_path
+) -> None:
+    store = _store(backend_db, tmp_path)
+    uid = _user(store)
+    here, there = store.create_session(uid), store.create_session(uid)
+    phone, phone_token = store.create_device('Pixel', user_id=uid)
+    tablet, tablet_token = store.create_device('Tab', user_id=uid)
+
+    assert store.revoke_user(uid, here, [phone['id']]) == [tablet['id']]
+
+    assert store.session_user(here) is not None
+    assert store.session_user(there) is None
+    assert store.verify_device_token(phone_token) is not None
+    assert store.verify_device_token(tablet_token) is None

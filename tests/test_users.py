@@ -3,6 +3,7 @@ downtify/web/routes/accounts.py, downtify/auth/activity.py)."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from downtify.auth.activity import (
     clean_track,
     describe_user_agent,
 )
-from downtify.auth.core import AuthStore
+from downtify.auth.core import SESSION_KEPT_COOKIE, SESSION_TTL, AuthStore
 from downtify.auth.users import (
     DEFAULT_PASSWORD,
     DEFAULT_USERNAME,
@@ -607,3 +608,179 @@ def test_with_auth_disabled_apps_and_the_same_site_check_still_apply(
         headers={'Origin': 'https://evil.example'},
     )
     assert evil.status_code == 403
+
+
+# ── Signed-in browsers ──
+
+
+def _max_age(response) -> int:
+    cookie = response.headers['set-cookie']
+    return int(re.search(r'Max-Age=(\d+)', cookie)[1])
+
+
+def _browser(client, username='maria', **body) -> TestClient:
+    """Another browser, signed in to *username*'s account."""
+
+    other = TestClient(client.app, base_url='http://testserver')
+    response = other.post(
+        '/api/auth/login',
+        json={'username': username, 'password': PASSWORD, **body},
+        headers={'User-Agent': 'Mozilla/5.0 (X11; Linux) Firefox/140.0'},
+    )
+    assert response.status_code == 200, response.text
+    return other
+
+
+def test_a_visit_renews_the_cookie_of_a_browser(client):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    browser = _browser(client)
+
+    visit = browser.get('/api/auth/status')
+
+    assert visit.json()['signed_in']
+    assert _max_age(visit) == SESSION_TTL.total_seconds()
+    assert 'HttpOnly' in visit.headers['set-cookie']
+
+
+def test_no_cookie_for_who_is_not_signed_in_with_one(client):
+    store = app_state.state.auth
+    maria = store.users.create('maria', PASSWORD)
+    _device, token = store.create_device('Pixel', user_id=maria['id'])
+
+    assert 'set-cookie' not in client.get('/api/auth/status').headers
+    app = client.get(
+        '/api/auth/status', headers={'Authorization': f'Bearer {token}'}
+    )
+    assert app.json()['signed_in']
+    assert 'set-cookie' not in app.headers
+
+
+def test_keep_me_signed_in(client):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    browser = _browser(client, keep_signed_in=True)
+
+    (mine,) = browser.get('/api/me/sessions').json()
+    assert mine['keep_signed_in']
+    assert mine['current']
+    assert mine['name'] == 'Firefox on Linux'
+    assert set(mine) == {
+        'id',
+        'name',
+        'current',
+        'created_at',
+        'last_seen_at',
+        'last_ip',
+        'keep_signed_in',
+    }
+    assert (
+        _max_age(browser.get('/api/auth/status'))
+        == SESSION_KEPT_COOKIE.total_seconds()
+    )
+
+
+@pytest.mark.parametrize('value', [None, 'true', 1, False])
+def test_only_true_keeps_a_browser_signed_in(client, value):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    browser = _browser(client, keep_signed_in=value)
+    (mine,) = browser.get('/api/me/sessions').json()
+    assert mine['keep_signed_in'] is False
+
+
+def test_switching_keep_signed_in_on_and_off(client):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    browser = _browser(client)
+    path = (
+        f'/api/me/sessions/{browser.get("/api/me/sessions").json()[0]["id"]}'
+    )
+
+    for keep, lasts in ((True, SESSION_KEPT_COOKIE), (False, SESSION_TTL)):
+        assert browser.patch(path, json={'keep_signed_in': keep}).is_success
+        assert (
+            browser.get('/api/me/sessions').json()[0]['keep_signed_in'] is keep
+        )
+        assert (
+            _max_age(browser.get('/api/auth/status')) == lasts.total_seconds()
+        )
+    for body in ({}, {'keep_signed_in': 'yes'}):
+        assert browser.patch(path, json=body).status_code == 400
+
+
+def test_signing_one_browser_out(client):
+    app_state.state.auth.users.create('maria', PASSWORD)
+    here, there = _browser(client), _browser(client)
+    other = next(
+        b for b in here.get('/api/me/sessions').json() if not b['current']
+    )
+
+    gone = here.delete(f'/api/me/sessions/{other["id"]}')
+
+    assert gone.json() == {'id': other['id'], 'signed_out': True}
+    assert there.get('/api/me').status_code == 401
+    assert here.get('/api/me').status_code == 200
+    again = here.delete(f'/api/me/sessions/{other["id"]}')
+    assert again.status_code == 404
+
+
+def test_other_peoples_browsers_are_out_of_reach(client):
+    store = app_state.state.auth
+    store.users.create('maria', PASSWORD)
+    store.users.create('joao', PASSWORD)
+    marias, joaos = _browser(client), _browser(client, 'joao')
+    (target,) = marias.get('/api/me/sessions').json()
+    path = f'/api/me/sessions/{target["id"]}'
+
+    assert target['id'] not in str(joaos.get('/api/me/sessions').json())
+    assert joaos.delete(path).status_code == 404
+    assert joaos.patch(path, json={'keep_signed_in': True}).status_code == 404
+    assert marias.get('/api/me/sessions').json() == [target]
+
+
+def test_a_paired_app_cannot_manage_browsers(client):
+    store = app_state.state.auth
+    maria = store.users.create('maria', PASSWORD)
+    _device, token = store.create_device('Pixel', user_id=maria['id'])
+    browser = _browser(client)
+    path = (
+        f'/api/me/sessions/{browser.get("/api/me/sessions").json()[0]["id"]}'
+    )
+    headers = {'Authorization': f'Bearer {token}'}
+
+    assert client.get('/api/me/sessions', headers=headers).status_code == 403
+    assert client.delete(path, headers=headers).status_code == 403
+
+
+def test_sign_out_everywhere_but_here_and_one_app(client):
+    store = app_state.state.auth
+    maria = store.users.create('maria', PASSWORD)
+    phone, phone_token = store.create_device('Pixel', user_id=maria['id'])
+    _tablet, tablet_token = store.create_device('Tab', user_id=maria['id'])
+    here, there = _browser(client, keep_signed_in=True), _browser(client)
+
+    done = here.post(
+        '/api/me/sign-out-everywhere',
+        json={'keep_this_browser': True, 'keep_devices': [phone['id']]},
+    )
+
+    assert done.json()['revoked']
+    assert 'set-cookie' not in done.headers
+    assert there.get('/api/me').status_code == 401
+    (left,) = here.get('/api/me/sessions').json()
+    assert left['current']
+    assert left['keep_signed_in']
+    assert store.verify_device_token(phone_token)
+    assert store.verify_device_token(tablet_token) is None
+
+
+def test_keeping_someone_elses_app_changes_nothing(client):
+    store = app_state.state.auth
+    store.users.create('maria', PASSWORD)
+    joao = store.users.create('joao', PASSWORD)
+    device, token = store.create_device('Pixel', user_id=joao['id'])
+    browser = _browser(client)
+
+    browser.post(
+        '/api/me/sign-out-everywhere', json={'keep_devices': [device['id']]}
+    )
+
+    assert store.verify_device_token(token)
+    assert browser.get('/api/me').status_code == 401

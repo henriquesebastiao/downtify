@@ -116,7 +116,9 @@ Das Löschen eines Songs nimmt ihn für alle von der Festplatte, daher folgt es 
 
 Der Rest von **Allgemein** — Thema, Sprache, Songtexte im Player zeigen, Alben in Suchergebnissen — ist **deins**: Er folgt deinem Konto in jeden Browser, in dem du dich anmeldest, und ändert nichts für andere.
 
-**Einstellungen → Apps** listet die mit deinem Konto gekoppelten Handys (ein Admin sieht die aller, mit ihrem Besitzer). **Überall abmelden** trennt deine Apps und meldet dich in jedem Browser ab.
+**Einstellungen → Apps** listet die mit deinem Konto gekoppelten Handys (ein Admin sieht die aller, mit ihrem Besitzer). **Überall abmelden** trennt deine Apps und meldet dich in jedem Browser ab. Du kannst diesen Browser und einzelne Apps davon ausnehmen.
+
+Dieselbe Seite zeigt die **Browser, in denen du angemeldet bist**, wann und von welcher Adresse sie zuletzt genutzt wurden, und meldet sie einzeln ab. Ein Browser wird nach 30 Tagen ohne Nutzung abgemeldet. Um angemeldet zu bleiben, bis du dich selbst abmeldest, schalte beim Anmelden oder neben dem Browser **Angemeldet bleiben** ein. Nutze das nur auf eigenen Geräten. Eine gekoppelte oder mit deinem Passwort angemeldete App bleibt immer angemeldet, bis du sie trennst.
 
 ## Benutzer verwalten
 

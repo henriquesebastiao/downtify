@@ -3302,6 +3302,18 @@ export default {
     noticeChange: 'Después, cambia la contraseña en Ajustes → General.',
     noticeOk: 'Entendido',
   },
+  browsers: {
+    group: 'Navegadores con sesión iniciada',
+    hint: 'La sesión de un navegador se cierra tras 30 días sin uso, salvo que la mantengas abierta.',
+    current: 'Este navegador',
+    unknown: 'Navegador desconocido',
+    keep: 'Mantener la sesión',
+    keepMe: 'Mantener la sesión iniciada',
+    signOutTitle: '¿Cerrar la sesión en {name}?',
+    signOutBody: 'Tendrá que volver a iniciar sesión para usar Downtify.',
+    keepThis: 'Mantener la sesión en este navegador',
+    keepApps: 'Apps que seguirán vinculadas',
+  },
   companion: {
     title: 'Compañero de Spotify',
     hint: 'Hace que las vigilancias sigan tu propia versión de los mixes personales de Spotify (Daily Mix, Discover Weekly, mixes de ánimo…), no la genérica que Downtify ve sin sesión. El compañero es una extensión del navegador que los lee en un navegador donde tienes la sesión de Spotify iniciada, en tu equipo o en un contenedor de navegador en tu servidor. Tu sesión de Spotify se queda en ese navegador.',
@@ -3539,9 +3551,9 @@ export default {
     ownedBy: 'de {name}',
     signOutGroup: 'Cerrar sesión',
     signOutEverywhereHint:
-      'Desvincula todas tus apps y cierra tu sesión en todos los navegadores, también en este.',
+      'Desvincula tus apps y cierra la sesión en tus navegadores. Tú eliges qué se mantiene.',
     signOutEverywhereBody:
-      'Tendrás que volver a vincular tus apps e iniciar sesión de nuevo en cada navegador.',
+      'Lo que no mantengas tendrá que iniciar sesión o vincularse de nuevo.',
     androidGroup: 'Downtify para Android',
     androidHint:
       'Una app que explora y reproduce tu biblioteca directamente desde este servidor.',
