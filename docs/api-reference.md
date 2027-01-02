@@ -2351,7 +2351,7 @@ The state of the library upgrade: the current (or last) run, its queue counts an
 
 `state` is one of `idle`, `scanning`, `ready`, `running`, `paused`, `done` or `cancelled`.
 
-A run that paused itself adds `pause_reason`, a sentence saying why (a music video run does when free space is below [the download queue's limit](features/download-queue.md#when-the-disk-is-almost-full), when YouTube refuses the downloads, or after three failures in a row). `music_videos_found` is how many videos a `music_video_lookup` run found that are waiting to be saved or discarded, whatever the latest run was (see [`GET /api/library/upgrade/music-videos`](#get-apilibraryupgrademusic-videos)). `music_video_artists` is how many artists that lookup is limited to (the `music_video_artists` setting; `0` = every artist).
+A run that paused itself adds `pause_reason`, a sentence saying why (a music video run does when free space is below [the download queue's limit](features/download-queue.md#when-the-disk-is-almost-full), when YouTube refuses the downloads, or after three failures in a row). `music_videos_found` is how many videos a `music_video_lookup` run found that are waiting to be saved or discarded, whatever the latest run was (see [`GET /api/library/upgrade/music-videos`](#get-apilibraryupgrademusic-videos)). `music_video_artists` is how many artists that lookup is limited to (the `music_video_artists` setting; `0` = every artist). `music_videos_flagged` is how many saved videos a `music_video_check` run listed to look at (see [`GET /api/library/upgrade/music-videos/flagged`](#get-apilibraryupgrademusic-videosflagged)).
 
 `summary.tracks` is what the scan queued; `summary.recently_checked` is how many tracks it skipped without reading them, because every category had been looked at inside the `recheck_days` window.
 
@@ -2359,7 +2359,7 @@ A run that paused itself adds `pause_reason`, a sentence saying why (a music vid
 
 ### `GET /api/library/upgrade/jobs`
 
-The tracks in the current run, most recently touched first. In a music video run (`music_video_lookup`, `music_video`) a row also has `video_url`, where the video found or saved for that song plays on YouTube; a song that has neither any more has none.
+The tracks in the current run, most recently touched first. In a music video run (`music_video_lookup`, `music_video`, `music_video_check`) a row also has `video_url`, where the video found or saved for that song plays on YouTube; a song that has neither any more has none.
 
 **Query parameters:**
 
@@ -2407,7 +2407,7 @@ Look at every library track and queue the ones that are behind. Writes nothing t
 
 `categories` narrows what the scan looks for; without it, artwork, lyrics and tags. The opt-in kinds are scans of their own, whatever else the list holds: `["isrc"]` (with `"isrc_lookup"` it only looks the codes up), `["acoustid"]` (with `"acoustid_lookup"`), and `["replaygain"]`. A ReplayGain scan only reads tags: it queues the MP3, FLAC, Ogg, Opus and M4A files that have no track gain yet (`summary.categories.replaygain`), and its run measures each one with FFmpeg and writes the same tags as [`write_replaygain`](#get-apisettings), reusing the player's loudness measurement when the file hasn't changed since. `"start_after_scan": true` starts the run as soon as the scan ends. See [Upgrade library](features/library-upgrade.md).
 
-Music videos for songs that have none are two more scans of their own (see [Music Videos](features/music-videos.md#for-songs-already-in-the-library)). `["music_video_lookup"]` queues every song without a video that isn't on the list of found videos yet and wasn't asked about inside `recheck_days`; its run looks each one up on YouTube Music and puts what it finds on that list (the job's `detail` reads `Found, not downloaded: "…" by … (3:25, official)`, with `lyric video` added for one), downloading nothing. A hit that is only a still image, or by its own YouTube title an "official audio" upload or a lyric video, is passed over; a lyric video is taken with the `music_video_lyric_videos` setting on when the song has no music video, and with names in the `music_video_artists` setting only songs by those artists are queued (see [Music Videos](features/music-videos.md)). `["music_video"]` queues the songs on that list, and its run downloads each one's video next to the song: a video another song already has is given to it as the same file (a hard link, or a copy), not downloaded again (the job's `detail` reads `Music video saved (the file … has, not downloaded again)`) — unless the `music_video_shared` setting is `download` (the default is `link`), which downloads it for each song — and one the matching rules in force reject (another version of the song, or a length that doesn't fit) is taken off the list without asking YouTube (`The video is another version of the song; taken off the list`). `"files": ["Artist/Album/01 - Song.mp3", …]` (library paths, at most 1000) narrows either scan to those songs.
+Music videos for songs that have none are two more scans of their own (see [Music Videos](features/music-videos.md#for-songs-already-in-the-library)). `["music_video_lookup"]` queues every song without a video that isn't on the list of found videos yet and wasn't asked about inside `recheck_days`; its run looks each one up on YouTube Music and puts what it finds on that list (the job's `detail` reads `Found, not downloaded: "…" by … (3:25, official)`, with `live video` or `lyric video` added for one), downloading nothing. A hit that is only a still image, or by its own YouTube title an "official audio" upload, a playthrough or the like, a live video or a lyric video, is passed over at first: a live video is taken when the song has no music video, a lyric video only after that and with the `music_video_lyric_videos` setting on, and a live song takes only a live video. With names in the `music_video_artists` setting only songs by those artists are queued, and both scans drop the found videos of the songs by other artists from the list (see [Music Videos](features/music-videos.md)). `["music_video_check"]` queues every song with a saved video that wasn't checked inside `recheck_days`; its run reads each video's title on YouTube (oEmbed, one a second) and notes what it is, downloading and changing nothing: the job's `detail` reads `A music video: "…"`, `A live video: "…"`, `A lyric video: "…"`, or, for the ones it lists to look at, `About the song, not its music video: "…"; listed to look at` or `Only the audio with a picture: "…"; listed to look at`. A title YouTube doesn't give is skipped and asked about again next time. `["music_video"]` queues the songs on that list, and its run downloads each one's video next to the song: a video another song already has is given to it as the same file (a hard link, or a copy), not downloaded again (the job's `detail` reads `Music video saved (the file … has, not downloaded again)`) — unless the `music_video_shared` setting is `download` (the default is `link`), which downloads it for each song — and one the matching rules in force reject (another version of the song, or a length that doesn't fit) is taken off the list without asking YouTube (`The video is another version of the song; taken off the list`). `"files": ["Artist/Album/01 - Song.mp3", …]` (library paths, at most 1000) narrows either scan to those songs.
 
 Returns the same shape as `GET /api/library/upgrade`. `409` when a scan or run is already going. When another big job holds the turn (see [Maintenance](features/maintenance.md)), the answer is `202` with `{ "waiting": true, "position": 1, "run_id": "…" }` instead, and the scan starts by itself when its turn comes.
 
@@ -2473,7 +2473,7 @@ The music videos a `music_video_lookup` run found for songs without one, ordered
 }
 ```
 
-`kind` is `video` for a music video and `lyric` for a lyric video. `shared` is the `music_video_shared` setting: with `link` (the default) a video found for several songs is downloaded once and the other songs get it as hard links, with `download` it is downloaded for each of them. `album` is the song's album, by its tags (`""` when its file is gone): what tells apart the songs one video was found for, which share its `video_id`. A song leaves the list when its video is saved (by this run or from the search results), when it is deleted, and when YouTube no longer gives the video.
+`kind` is `video` for a music video, `live` for a live video and `lyric` for a lyric video. With names in the `music_video_artists` setting, only the songs by those artists are listed (`total` counts what is listed). `shared` is the `music_video_shared` setting: with `link` (the default) a video found for several songs is downloaded once and the other songs get it as hard links, with `download` it is downloaded for each of them. `album` is the song's album, by its tags (`""` when its file is gone): what tells apart the songs one video was found for, which share its `video_id`. A song leaves the list when its video is saved (by this run or from the search results), when it is deleted, and when YouTube no longer gives the video.
 
 ---
 
@@ -2492,6 +2492,54 @@ Take found videos off that list without saving them. Their songs count as looked
 ```
 
 **Response:** `{ "removed": 1, "total": 0 }` — how many were taken off, and how many are left. Paths that aren't on the list are ignored. `400` without `files` or `all`.
+
+---
+
+### `GET /api/library/upgrade/music-videos/flagged`
+
+The saved music videos a `music_video_check` run found are not their song's music video, and that nobody kept, ordered by song path. Admins only.
+
+**Response:**
+
+```json
+{
+  "total": 1,
+  "flagged": [
+    {
+      "file": "Nora Vale/Harbor Nights/03 - Night Drive.mp3",
+      "video": "Nora Vale/Harbor Nights/03 - Night Drive-video.mp4",
+      "video_id": "abcdefghijk",
+      "video_title": "Nora Vale - Night Drive (Drum Playthrough)",
+      "kind": "other",
+      "song_title": "Night Drive",
+      "song_artist": "Nora Vale",
+      "album": "Harbor Nights"
+    }
+  ]
+}
+```
+
+`kind` is `other` for a video about the song rather than its music video (a playthrough, a making-of, an interview) and `audio` for the song's audio with a picture ("official audio", a visualizer). `video_title` is the title the video has on YouTube; the song's fields are its tags.
+
+---
+
+### `POST /api/library/upgrade/music-videos/remove`
+
+Remove the listed videos of these songs: the video files and their rows. The songs stay, without a video; the next `music_video_lookup` asks about them again (to look for another at once, start one with their paths in `files`), and the next `music_video_check` reads the title of the video they get. Admins only.
+
+**Body:** `{ "files": ["Nora Vale/Harbor Nights/03 - Night Drive.mp3"] }`
+
+**Response:** `{ "removed": 1, "flagged": 0 }` — how many videos were removed, and how many are still listed. A song that isn't on the list keeps its video. `400` without `files`.
+
+---
+
+### `POST /api/library/upgrade/music-videos/keep`
+
+Keep the listed videos of these songs as they are, and take them off the list until another video takes their place. Admins only.
+
+**Body:** `{ "files": ["Nora Vale/Harbor Nights/03 - Night Drive.mp3"] }`
+
+**Response:** `{ "kept": 1, "flagged": 0 }`. `400` without `files`.
 
 ---
 
@@ -3394,6 +3442,7 @@ Client. Every music video saved in the library that you can see (the Library's *
       "video_id": "djV11Xbc914",
       "added_at": "2026-12-06 14:03:11",
       "crop": null,
+      "kind": "",
       "url": "/api/music-video/file?file=…",
       "poster": "/api/music-video/poster?file=…&v=djV11Xbc914",
       "duration": 244.0,
@@ -3411,7 +3460,7 @@ Client. Every music video saved in the library that you can see (the Library's *
 }
 ```
 
-`song` is the song's row, as in [`GET /tracks`](#get-tracks). `crop` is as in [`GET /api/music-video`](#get-apimusic-video). `duration`, `width` and `height` are `null` until the video's picture has been made: the first answer starts making the missing ones in the background (ffmpeg), and the next lists them.
+`song` is the song's row, as in [`GET /tracks`](#get-tracks). `crop` is as in [`GET /api/music-video`](#get-apimusic-video). `kind` is what a [check of the saved videos](features/music-videos.md#checking-the-videos-already-saved) found the video is by its YouTube title (`video`, `live`, `lyric`, `audio` or `other`), and `""` before one. `duration`, `width` and `height` are `null` until the video's picture has been made: the first answer starts making the missing ones in the background (ffmpeg), and the next lists them.
 
 ---
 

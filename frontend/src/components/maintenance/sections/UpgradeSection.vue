@@ -175,6 +175,34 @@
           </UiButton>
         </template>
       </div>
+      <!-- The videos already saved: by their YouTube titles, a few saved
+           before playthroughs and "official audio" were told apart may
+           be one. -->
+      <div class="mt-4 flex flex-wrap gap-2">
+        <UiButton
+          variant="secondary"
+          icon="check-circle"
+          :loading="loading"
+          @click="checkVideos"
+        >
+          {{ t('upgrade.videoCheckButton') }}
+        </UiButton>
+        <UiButton
+          v-if="status.musicVideosFlagged"
+          variant="secondary"
+          icon="alert"
+          @click="checksOpen = true"
+        >
+          {{
+            t('upgrade.videoFlaggedButton', {
+              count: status.musicVideosFlagged,
+            })
+          }}
+        </UiButton>
+      </div>
+      <p class="mt-3 text-[13px] text-pretty text-muted">
+        {{ t('upgrade.videoCheckHint') }}
+      </p>
       <p
         v-if="status.musicVideoArtists"
         class="mt-3 text-[13px] text-pretty text-muted"
@@ -277,7 +305,7 @@
         </span>
         <!-- A lookup moves no data: the songs' sizes would read as a
              download. -->
-        <span v-if="bytes.total && !videoLookup">
+        <span v-if="bytes.total && !videoLookup && !videoCheck">
           {{
             t('upgrade.ofBytes', {
               done: formatBytes(bytes.done),
@@ -320,9 +348,16 @@
         {{ t('upgrade.videoLookupNote') }}
       </p>
       <p
+        v-if="videoCheck"
+        class="mt-4 flex items-start gap-2 text-[13px] text-muted"
+      >
+        <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
+        {{ t('upgrade.videoCheckNote') }}
+      </p>
+      <p
         v-if="isRunning"
         class="flex items-start gap-2 text-[13px] text-muted"
-        :class="videoLookup ? 'mt-2' : 'mt-4'"
+        :class="videoLookup || videoCheck ? 'mt-2' : 'mt-4'"
       >
         <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
         {{ t('upgrade.longJob') }}
@@ -553,6 +588,12 @@
       @download="downloadVideos"
       @changed="load({ force: true })"
     />
+    <MusicVideoChecksDialog
+      :open="checksOpen"
+      @close="checksOpen = false"
+      @lookup="lookUpVideosFor"
+      @changed="load({ force: true })"
+    />
   </div>
 </template>
 
@@ -569,12 +610,15 @@ import UiSelect from '/src/components/ui/UiSelect.vue'
 import UiSwitch from '/src/components/ui/UiSwitch.vue'
 import UiSkeleton from '/src/components/ui/UiSkeleton.vue'
 import DeemixRecordingDialog from '/src/components/library/DeemixRecordingDialog.vue'
+import MusicVideoChecksDialog from '/src/components/maintenance/MusicVideoChecksDialog.vue'
 import MusicVideoFindsDialog from '/src/components/maintenance/MusicVideoFindsDialog.vue'
 import { formatBytes } from '/src/lib/format'
 import {
   ARTWORK_SIZES,
+  isVideoCheck,
   isVideoLookup,
   runLabels,
+  videoCheckScan,
   videoDownloadScan,
   videoLookupScan,
 } from '/src/lib/upgrade'
@@ -701,6 +745,15 @@ function downloadVideos(files) {
   return startScan(videoDownloadScan(files))
 }
 
+// The saved videos, checked by their YouTube titles; the ones listed
+// are removed, replaced (removed, then looked up again) or kept.
+const checksOpen = ref(false)
+const checkVideos = () => startScan(videoCheckScan(recheckDays.value))
+function lookUpVideosFor(files) {
+  checksOpen.value = false
+  return startScan(videoLookupScan(recheckDays.value, files))
+}
+
 async function loadAcoustid() {
   try {
     acoustid.value = normalizeAcoustid((await API.getAcoustid()).data)
@@ -757,6 +810,7 @@ const hasQueue = computed(
 // A run that only looked music videos up is worded as a lookup: it
 // "found" videos, it didn't "upgrade" anything.
 const videoLookup = computed(() => isVideoLookup(status.value))
+const videoCheck = computed(() => isVideoCheck(status.value))
 const labels = computed(() => runLabels(status.value))
 
 const stateTitle = computed(() =>
@@ -818,6 +872,7 @@ const STAGE_KEYS = {
   measuring: 'upgrade.stageMeasuring',
   video_lookup: 'upgrade.stageVideoLookup',
   video_download: 'upgrade.stageVideoDownload',
+  video_check: 'upgrade.stageVideoCheck',
 }
 
 const toneFor = (job) => JOB_TONES[job.status] || 'neutral'

@@ -117,6 +117,9 @@
                   </span>
                 </template>
               </label>
+              <UiBadge v-if="group.video.kind === 'live'" tone="neutral">
+                {{ t('upgrade.videoLive') }}
+              </UiBadge>
               <UiBadge v-if="group.video.kind === 'lyric'" tone="neutral">
                 {{ t('upgrade.videoLyric') }}
               </UiBadge>

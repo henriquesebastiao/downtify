@@ -1311,6 +1311,19 @@ function discardUpgradeMusicVideos(body) {
   return API.post('/api/library/upgrade/music-videos/discard', body)
 }
 
+// The saved music videos a check listed: not their song's music video.
+function getFlaggedMusicVideos() {
+  return API.get('/api/library/upgrade/music-videos/flagged')
+}
+
+function removeFlaggedMusicVideos(body) {
+  return API.post('/api/library/upgrade/music-videos/remove', body)
+}
+
+function keepFlaggedMusicVideos(body) {
+  return API.post('/api/library/upgrade/music-videos/keep', body)
+}
+
 // ── AcoustID (admins): identify songs by their sound ─────────────────
 // The key is saved apart from the settings and never sent back.
 function getAcoustid() {
@@ -1981,6 +1994,9 @@ export default {
   cancelLibraryUpgrade,
   getUpgradeMusicVideos,
   discardUpgradeMusicVideos,
+  getFlaggedMusicVideos,
+  removeFlaggedMusicVideos,
+  keepFlaggedMusicVideos,
   getLibraryUsage,
   getStats,
   getYearStats,
