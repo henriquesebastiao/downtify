@@ -30,6 +30,8 @@ DDL: list[str] = [
         deezer_id TEXT NOT NULL DEFAULT '',
         musicbrainz_id TEXT NOT NULL DEFAULT '',
         musicbrainz_kinds TEXT,
+        owner TEXT,
+        collaborators TEXT,
         UNIQUE (spotify_id, user_id)
     )
     """,

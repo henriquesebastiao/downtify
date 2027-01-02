@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import json
 import os
 import re
 import sqlite3
@@ -552,6 +553,13 @@ class MonitoredPlaylist:
     # (``musicbrainz.KINDS`` names, comma-separated); ``None`` follows
     # the ``artist_watch_musicbrainz_kinds`` setting.
     musicbrainz_kinds: Optional[str] = None
+    # Spotify playlist watches: the display name of who made the playlist
+    # on Spotify (not who watches it, that's ``user_id``); ``None`` until
+    # a check has read it.
+    owner: Optional[str] = None
+    # The display names of its collaborators, as a JSON list; ``None``
+    # until a check has read them.
+    collaborators: Optional[str] = None
 
     @property
     def source(self) -> str:
@@ -561,6 +569,11 @@ class MonitoredPlaylist:
         data = asdict(self)
         data.pop('baseline_pending')
         data['release_types'] = [t for t in self.release_types.split(',') if t]
+        data['collaborators'] = (
+            None
+            if self.collaborators is None
+            else json.loads(self.collaborators)
+        )
         return {**data, 'source': self.source}
 
 
@@ -738,6 +751,16 @@ class PlaylistMonitorDB:
                 )
             except sqlite3.OperationalError:
                 pass
+            # Migration: who made the playlist, and its collaborators
+            # (NULL: not known).
+            for column in ('owner', 'collaborators'):
+                try:
+                    conn.execute(
+                        'ALTER TABLE monitored_playlists '
+                        f'ADD COLUMN {column} TEXT'
+                    )
+                except sqlite3.OperationalError:
+                    pass
 
     def add_playlist(
         self,
@@ -859,6 +882,8 @@ class PlaylistMonitorDB:
             'deezer_id',
             'musicbrainz_id',
             'musicbrainz_kinds',
+            'owner',
+            'collaborators',
         }
         updates = {k: v for k, v in kwargs.items() if k in allowed}
         if not updates:
@@ -898,7 +923,8 @@ class PlaylistMonitorDB:
                    SET spotify_id = ?, name = ?, url = ?,
                        last_checked = NULL, last_track_count = 0,
                        baseline_pending = new_only, deezer_id = '',
-                       musicbrainz_id = ''
+                       musicbrainz_id = '', owner = NULL,
+                       collaborators = NULL
                    WHERE id = ?""",
                 (spotify_id, name, url, playlist_id),
             )
@@ -1236,6 +1262,10 @@ def _row_to_playlist(row: Any) -> MonitoredPlaylist:
         musicbrainz_kinds=(
             row['musicbrainz_kinds'] if 'musicbrainz_kinds' in keys else None
         ),
+        owner=row['owner'] if 'owner' in keys else None,
+        collaborators=(
+            row['collaborators'] if 'collaborators' in keys else None
+        ),
     )
 
 
@@ -1298,6 +1328,24 @@ def _limited_note(playlist: MonitoredPlaylist) -> int:
     return 0
 
 
+def _keep_playlist_people(
+    playlist: MonitoredPlaylist, db: PlaylistMonitorDB
+) -> None:
+    """Save who made the playlist and its collaborators, noted when its
+    songs were read. What is already known stays when Spotify didn't say
+    this time."""
+
+    if playlist.source != SOURCE_SPOTIFY:
+        return
+    owner = spotify.seen_playlist_owner(playlist.spotify_id)
+    people = {'owner': owner} if owner else {}
+    names = spotify.seen_playlist_collaborators(playlist.spotify_id)
+    if names is not None:
+        people['collaborators'] = json.dumps(names, ensure_ascii=False)
+    if any(getattr(playlist, k) != v for k, v in people.items()):
+        db.update_playlist(playlist.id, **people)
+
+
 async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, files
     playlist: MonitoredPlaylist,
     db: PlaylistMonitorDB,
@@ -1350,6 +1398,7 @@ async def check_playlist(  # noqa: PLR0914  # one sweep: fetch, rename, songs, f
         await asyncio.to_thread(watch_reads.note_failure, playlist, exc)
         return 0
     await asyncio.to_thread(watch_reads.note_ok, playlist)
+    await asyncio.to_thread(_keep_playlist_people, playlist, db)
     library = library or LibraryStores()
     # Renamed on its service: the watch, the playlist and everything kept
     # under its name follow (its files further down, after the songs).
