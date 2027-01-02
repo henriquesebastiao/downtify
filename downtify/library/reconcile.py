@@ -22,10 +22,6 @@ from downtify.library.catalog import (
     LibraryContext,
     library_context_from_state,
 )
-from downtify.library.delete import (
-    TagMismatchDeleteContext,
-    delete_if_spotify_tag_mismatch,
-)
 from downtify.library.paths import library_stored_path, locate_library_file
 from downtify.library.paths_cache import invalidate_library_paths_cache
 from downtify.library.track_index import TrackIndex, normalize_spotify_track_id
@@ -35,7 +31,6 @@ from downtify.playlists.spotify_cache import (
     PlaylistSpotifyCache,
     fetch_playlist_tracks,
 )
-from downtify.tagging.track_tag_match import spotify_aligns_with_file_tags
 
 if TYPE_CHECKING:
     from downtify.monitor.core import PlaylistMonitorDB
@@ -255,12 +250,15 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
     playlist_spotify_cache: Optional[PlaylistSpotifyCache] = None,
     cover_cache: Optional[Any] = None,
     metadata_cache: Optional[Any] = None,
-    delete_tag_mismatches: bool = True,
 ) -> None:
     """Regenerate local M3U and optionally Navidrome for *playlist_names*.
 
     Library scan is off by default here (deletes / reconcile). New downloads
     call ``sync_playlist_to_navidrome`` directly with scan from settings.
+
+    Never deletes music: a file whose tags differ from Spotify's may well
+    be the right song (an artist who renamed themselves, a title written
+    in another alphabet).
     """
 
     if not playlist_names:
@@ -291,24 +289,6 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
         settings.get('organize_by_artist', False)
         or settings.get('organize_by_album', False)
     )
-    mismatch_delete: Optional[TagMismatchDeleteContext] = None
-    if delete_tag_mismatches:
-        mismatch_delete = TagMismatchDeleteContext(
-            ctx=library_context_from_state(
-                download_dir,
-                settings,
-                track_index=track_index,
-                metadata_cache=metadata_cache,
-                playlist_catalog=playlist_catalog,
-            ),
-            cover_cache=cover_cache,
-            metadata_cache=metadata_cache,
-            playlist_catalog=playlist_catalog,
-            track_index=track_index,
-            navidrome_index=navidrome_index,
-            download_sources=getattr(downloader, 'download_sources', None),
-        )
-
     for name in sorted(playlist_names):
         catalog_rows = playlist_catalog.list_tracks(name)
         if not catalog_rows:
@@ -363,16 +343,6 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
             song = dict(meta)
             song['filename'] = filename
             song = enrich_song_from_library_file(song, download_dir, slskd_dir)
-            if not spotify_aligns_with_file_tags(song):
-                if (
-                    mismatch_delete is not None
-                    and delete_if_spotify_tag_mismatch(
-                        song,
-                        mismatch_delete,
-                        playlist_name=name,
-                    )
-                ):
-                    continue
             entries.append({
                 'filename': filename,
                 'title': song.get('name') or '',
@@ -410,7 +380,6 @@ def refresh_playlists_after_moves(  # noqa: PLR0914
                     navidrome_index=navidrome_index,
                     download_dir=download_dir,
                     trigger_scan=navidrome_scan,
-                    delete_tag_mismatches=mismatch_delete,
                 )
             except Exception:
                 logger.exception(

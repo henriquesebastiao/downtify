@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
 from loguru import logger
 
-from downtify.downloads.download_sources import track_keys
 from downtify.library.catalog import (
     AUDIO_EXTENSIONS,
     PODCASTS_DIRNAME,
@@ -36,143 +34,6 @@ from downtify.playlists.manual import (
     drop_manual_playlist,
     prune_files_from_manual_playlists,
 )
-from downtify.tagging.track_tag_match import (
-    spotify_aligns_with_file_tags,
-    spotify_file_tag_mismatch_label,
-)
-
-
-@dataclass
-class TagMismatchDeleteContext:
-    """Optional caches/indexes used when removing wrong on-disk audio."""
-
-    ctx: LibraryContext
-    cover_cache: Any = None
-    metadata_cache: Any = None
-    playlist_catalog: Any = None
-    track_index: Any = None
-    navidrome_index: Any = None
-    # Where each file's audio came from (downtify.downloads.download_sources): the
-    # upload of a wrong file is rejected for its song, so the next
-    # download of it picks another one.
-    download_sources: Any = None
-
-
-def _reject_wrong_upload(
-    filename: str, song: dict[str, Any], sources: Any
-) -> None:
-    """Never pick the upload *filename* came from again for *song*.
-
-    Without it, a playlist refresh deletes the wrong file, the monitor
-    forgets the track, the next sweep fetches the very same upload, and
-    the cycle repeats on every sweep (issue #573)."""
-
-    if sources is None:
-        return
-    spotify_song = {
-        'song_id': song.get('song_id'),
-        'source': song.get('source'),
-        'isrc': song.get('isrc'),
-        'name': song.get('spotify_name') or song.get('name'),
-        'artists': song.get('spotify_artists') or song.get('artists'),
-    }
-    try:
-        sources.reject_file_source(
-            filename,
-            track_keys(spotify_song),
-            why='its tags do not match the playlist track',
-        )
-    except Exception:
-        logger.opt(exception=True).debug(
-            'Could not reject the upload of {}', filename
-        )
-
-
-def delete_if_spotify_tag_mismatch(
-    song: dict[str, Any],
-    del_ctx: TagMismatchDeleteContext,
-    *,
-    playlist_name: str = '',
-) -> bool:
-    """Delete a library file whose embedded tags disagree with Spotify.
-
-    Returns ``True`` when the file was removed from disk and catalog.
-    """
-
-    if not song.get('library_from_tags'):
-        return False
-    if spotify_aligns_with_file_tags(song):
-        return False
-
-    filename = str(song.get('filename') or '').strip().replace('\\', '/')
-    if not filename:
-        return False
-
-    label = spotify_file_tag_mismatch_label(song)
-    pl_note = f' playlist={playlist_name!r}' if playlist_name else ''
-    _reject_wrong_upload(filename, song, del_ctx.download_sources)
-    result = delete_library_file(
-        filename,
-        del_ctx.ctx,
-        cover_cache=del_ctx.cover_cache,
-        metadata_cache=del_ctx.metadata_cache,
-        playlist_catalog=del_ctx.playlist_catalog,
-        track_index=del_ctx.track_index,
-        navidrome_index=del_ctx.navidrome_index,
-    )
-    if result.get('deleted'):
-        logger.info(
-            'library: deleted wrong file {} ({}){}',
-            filename,
-            label,
-            pl_note,
-        )
-        return True
-
-    logger.warning(
-        'library: tag mismatch but delete failed for {} ({}){} — {}',
-        filename,
-        label,
-        pl_note,
-        result.get('error') or 'unknown error',
-    )
-    return False
-
-
-def tag_mismatch_delete_context_from_state(
-    state: Any,
-    *,
-    download_dir: Optional[Path] = None,
-    settings: Optional[dict[str, Any]] = None,
-) -> Optional[TagMismatchDeleteContext]:
-    """Build delete context from app ``state`` when a downloader is configured."""
-
-    downloader = getattr(state, 'downloader', None)
-    if downloader is None:
-        return None
-    dl_dir = download_dir or Path(downloader.download_dir)
-    cfg = (
-        settings
-        if isinstance(settings, dict)
-        else getattr(state, 'settings', {})
-    )
-    if not isinstance(cfg, dict):
-        cfg = {}
-    return TagMismatchDeleteContext(
-        ctx=library_context_from_state(
-            dl_dir,
-            cfg,
-            track_index=getattr(state, 'track_index', None),
-            metadata_cache=getattr(state, 'metadata_cache', None),
-            playlist_catalog=getattr(state, 'playlist_catalog', None),
-        ),
-        cover_cache=getattr(state, 'cover_cache', None),
-        metadata_cache=getattr(state, 'metadata_cache', None),
-        playlist_catalog=getattr(state, 'playlist_catalog', None),
-        track_index=getattr(state, 'track_index', None),
-        navidrome_index=getattr(state, 'navidrome_index', None),
-        download_sources=getattr(state, 'download_sources', None),
-    )
 
 
 def _log_failed_deletes(

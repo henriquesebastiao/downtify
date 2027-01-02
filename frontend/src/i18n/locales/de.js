@@ -2280,7 +2280,7 @@ export default {
     failed: 'Das hat nicht geklappt. Ist Downtify noch erreichbar?',
     removedTitle: 'Songs vergessen, weil ihre Datei fehlt ({count})',
     removedBody:
-      'Einmal pro Stunde prüft Downtify die Songs, die Watches heruntergeladen haben. Ein Song, dessen Datei in keinem Bibliotheksordner mehr liegt, wird vergessen, und sein Watch lädt ihn bei der nächsten Prüfung erneut.',
+      'Einmal pro Stunde prüft Downtify die Songs, die Watches heruntergeladen haben. Ein Song, dessen Datei in keinem Bibliotheksordner mehr liegt, wird vergessen, und sein Watch lädt ihn bei der nächsten Prüfung erneut. Songs, die eine Aufgabe umgewandelt, verbessert oder ersetzt hat, sind nicht weg und stehen nicht hier.',
     clear: 'Liste leeren',
   },
   watchProgress: {

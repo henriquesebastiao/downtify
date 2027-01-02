@@ -46,6 +46,7 @@ from __future__ import annotations
 import asyncio
 import re
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import (
     Any,
     Iterable,
@@ -77,6 +78,8 @@ from downtify.library.catalog import (
     listing_for_request,
     resolve_library_file,
 )
+from downtify.library.external import extra_dirs_from_settings
+from downtify.library.paths import slskd_dir_from_downloader
 from downtify.metadata import musicbrainz, spotify
 from downtify.monitor import (
     artist_catalogue,
@@ -105,12 +108,14 @@ from downtify.monitor.core import (
     parse_playlist_url,
     playlist_watch_key,
     reconcile_downloaded_tracks,
+    songs_still_gone,
     take_inventory,
 )
 from downtify.monitor.core import (
     saved_watch_cover as monitor_saved_watch_cover,
 )
 from downtify.monitor.core import watch_cover_url as monitor_watch_cover_url
+from downtify.monitor.replaced_files import FileFinder
 from downtify.monitor.watch_history import OUTCOME_UNKNOWN
 from downtify.monitor.watch_stats import (
     DEFAULT_DAYS,
@@ -1405,10 +1410,32 @@ def _monitor_watch_tracks(
 @router.get('/api/monitor/reconcile')
 def monitor_reconcile_status() -> dict[str, Any]:
     """What the hourly sweep forgot lately, and a sweep it held back
-    (see :mod:`downtify.monitor.reconcile_log`). Admins: it covers
-    everyone's watches."""
+    (see :mod:`downtify.monitor.reconcile_log`). Songs that are back, or
+    that a task replaced with another file, are left out. Admins: it
+    covers everyone's watches."""
 
-    return reconcile_log.log.status()
+    return _reconcile_status()
+
+
+def _reconcile_status() -> dict[str, Any]:
+    status = reconcile_log.log.status()
+    db = state.monitor_db
+    downloader = state.downloader
+    if db is None or downloader is None or not status['removed']:
+        return status
+    download_dir = Path(downloader.download_dir)
+    slskd_dir = slskd_dir_from_downloader(downloader)
+    finder = FileFinder(
+        download_dir,
+        slskd_dir,
+        extra_dirs_from_settings(
+            state.settings or {}, download_dir, slskd_dir
+        ),
+        replacements=state.audio_replacements,
+        track_index=state.track_index,
+    )
+    status['removed'] = songs_still_gone(db, finder, status['removed'])
+    return status
 
 
 @router.post('/api/monitor/reconcile/forget')
@@ -1422,9 +1449,15 @@ async def monitor_reconcile_forget() -> dict[str, Any]:
     if db is None or downloader is None:
         raise HTTPException(503, detail='Monitor not ready')
     removed = await reconcile_downloaded_tracks(
-        db, downloader, settings=state.settings, allow_many=True
+        db,
+        downloader,
+        settings=state.settings,
+        allow_many=True,
+        replacements=state.audio_replacements,
+        track_index=state.track_index,
     )
-    return {**reconcile_log.log.status(), 'forgotten': removed}
+    status = await asyncio.to_thread(_reconcile_status)
+    return {**status, 'forgotten': removed}
 
 
 @router.post('/api/monitor/reconcile/clear')
@@ -1432,4 +1465,4 @@ def monitor_reconcile_clear() -> dict[str, Any]:
     """Empty the list of forgotten songs (a held sweep stays)."""
 
     reconcile_log.log.clear()
-    return reconcile_log.log.status()
+    return _reconcile_status()

@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from time import monotonic
-from typing import Any, Callable, Optional
+from typing import TYPE_CHECKING, Any, Callable, Optional
 
 from loguru import logger
 
@@ -76,6 +76,7 @@ from downtify.monitor.artist_catalogue import wanted as release_wanted
 from downtify.monitor.artist_release_store import ArtistReleaseStore
 from downtify.monitor.discovery_rotation import DiscoveryRotation
 from downtify.monitor.release_files import matches_release
+from downtify.monitor.replaced_files import FileFinder
 from downtify.monitor.watch_history import (
     OUTCOME_DOWNLOADED,
     OUTCOME_LINKED,
@@ -89,6 +90,9 @@ from downtify.playlists.hidden import HiddenSongs, PlaylistHiddenSongs
 from downtify.playlists.spotify_cache import PlaylistSpotifyCache
 from downtify.sources import providers
 from downtify.tagging.cover_cache import CoverArtCache
+
+if TYPE_CHECKING:
+    from downtify.upgrade.deemix_store import AudioReplacementStore
 
 MONITOR_LOOP_INTERVAL = 60  # seconds between loop sweeps
 # Let queued downloads get going before watches list releases, then
@@ -4115,6 +4119,8 @@ async def reconcile_downloaded_tracks(
     *,
     settings: Optional[dict[str, Any]] = None,
     allow_many: bool = False,
+    replacements: Optional[AudioReplacementStore] = None,
+    track_index: Optional[TrackIndex] = None,
 ) -> int:
     """Drop ``downloaded_tracks`` rows absent from the registered library.
 
@@ -4128,6 +4134,11 @@ async def reconcile_downloaded_tracks(
     the number of rows removed. Configured external music folders are
     checked alongside downloads and the slskd source folder.
 
+    A song a task converted, upgraded, replaced or merged (*replacements*),
+    or that the library has under another name (*track_index*), isn't
+    gone: its record follows it to that file
+    (:mod:`downtify.monitor.replaced_files`).
+
     So many missing at once that it looks like a folder that is away
     (:func:`reconcile_log.should_hold`) forgets nothing unless
     *allow_many* (an admin said so on the Monitor page); the result,
@@ -4135,7 +4146,12 @@ async def reconcile_downloaded_tracks(
     """
     async with _reconcile_lock:
         return await _reconcile_downloaded_tracks(
-            db, downloader, settings=settings, allow_many=allow_many
+            db,
+            downloader,
+            settings=settings,
+            allow_many=allow_many,
+            replacements=replacements,
+            track_index=track_index,
         )
 
 
@@ -4149,6 +4165,8 @@ async def _reconcile_downloaded_tracks(
     *,
     settings: Optional[dict[str, Any]],
     allow_many: bool,
+    replacements: Optional[AudioReplacementStore],
+    track_index: Optional[TrackIndex],
 ) -> int:
     async def queue_turn() -> None:
         # The hourly sweep only looks at files, so Focus doesn't hold
@@ -4169,6 +4187,14 @@ async def _reconcile_downloaded_tracks(
         slskd_dir,
     )
 
+    finder = FileFinder(
+        Path(downloader.download_dir),
+        slskd_dir,
+        extra_dirs,
+        replacements=replacements,
+        track_index=track_index,
+    )
+
     # One stat() per downloaded track — thousands of them on a slow disk
     # or network mount — so off the event loop, a page at a time and
     # without holding a database connection over the file checks.
@@ -4184,6 +4210,7 @@ async def _reconcile_downloaded_tracks(
                 extra_dirs,
             )
             is None
+            and not _follow_replaced(db, finder, row)
         ]
         return (rows[-1]['id'] if rows else through), len(rows), missing
 
@@ -4223,6 +4250,40 @@ async def _reconcile_downloaded_tracks(
     return removed
 
 
+def _follow_replaced(db: PlaylistMonitorDB, finder: FileFinder, row) -> bool:
+    """Point *row* (a ``downloaded_tracks`` one whose file is gone) at the
+    file that holds its song now; whether there is one."""
+
+    old = str(row['filename'] or '')
+    new = finder.replacement(old, str(row['track_spotify_id'] or ''))
+    if not new:
+        return False
+    repoint_downloaded_file(db, old, new)
+    logger.info('Watched song {} is now {}', old, new)
+    return True
+
+
+def songs_still_gone(
+    db: PlaylistMonitorDB, finder: FileFinder, rows: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """*rows* (songs a sweep forgot) without those that are back: their
+    watch downloaded them again, or they turned up under another name."""
+
+    held: dict[Any, dict[str, str]] = {}
+
+    def back(row: dict[str, Any]) -> bool:
+        watch, track = row.get('watch_id'), str(row.get('track_id') or '')
+        if watch is not None and watch not in held:
+            held[watch] = db.get_track_filenames(watch)
+        name = held.get(watch, {}).get(track)
+        if name and finder.exists(name):
+            return True
+        old = str(row.get('filename') or '')
+        return finder.exists(old) or bool(finder.replacement(old, track))
+
+    return [row for row in rows if not back(row)]
+
+
 def _forgotten_rows(
     db: PlaylistMonitorDB, rows: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -4251,6 +4312,8 @@ async def reconcile_loop(
     interval_seconds: int = RECONCILE_LOOP_INTERVAL,
     *,
     settings: Optional[dict[str, Any]] = None,
+    replacements: Optional[AudioReplacementStore] = None,
+    track_index: Optional[TrackIndex] = None,
 ) -> None:
     """Background task: hourly, prune downloaded-track records for files
     that are no longer in any registered library folder.
@@ -4267,7 +4330,11 @@ async def reconcile_loop(
             downloader = get_downloader()
             if downloader is not None:
                 removed = await reconcile_downloaded_tracks(
-                    db, downloader, settings=settings
+                    db,
+                    downloader,
+                    settings=settings,
+                    replacements=replacements,
+                    track_index=track_index,
                 )
                 if removed:
                     logger.info(

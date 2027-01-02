@@ -18,10 +18,6 @@ import httpx
 from loguru import logger
 
 from downtify.integrations.navidrome_index import NavidromeIndex
-from downtify.library.delete import (
-    TagMismatchDeleteContext,
-    delete_if_spotify_tag_mismatch,
-)
 from downtify.library.metadata import read_audio_metadata
 from downtify.library.paths import locate_library_file
 from downtify.library.track_index import normalize_spotify_track_id
@@ -1206,10 +1202,9 @@ def _song_label(song: dict[str, Any]) -> str:
 def _songs_for_playlist_sync(
     playlist_name: str,
     songs: list[dict[str, Any]],
-    *,
-    delete_mismatches: Optional[TagMismatchDeleteContext] = None,
 ) -> list[dict[str, Any]]:
-    """Drop rows whose on-disk path clearly does not match track metadata."""
+    """Leave out rows whose file clearly does not match track metadata.
+    The file itself stays."""
 
     kept: list[dict[str, Any]] = []
     for song in songs:
@@ -1218,12 +1213,6 @@ def _songs_for_playlist_sync(
             continue
         fn = str(song.get('filename') or '').strip()
         label = spotify_file_tag_mismatch_label(song)
-        if delete_mismatches is not None and delete_if_spotify_tag_mismatch(
-            song,
-            delete_mismatches,
-            playlist_name=playlist_name,
-        ):
-            continue
         logger.info(
             'navidrome: skip sync for {}; Spotify does not match file tags',
             f'{label} ({fn})' if fn else label,
@@ -1634,7 +1623,6 @@ def sync_playlist_to_navidrome(  # noqa: PLR0914
     download_dir: Optional[Path] = None,
     comment: str = 'Synced from Spotify via Downtify',
     trigger_scan: Optional[bool] = None,
-    delete_tag_mismatches: Optional[TagMismatchDeleteContext] = None,
     cover: Optional[Path] = None,
 ) -> Optional[PlaylistSyncResult]:
     """Match *songs* in Navidrome and create/replace a server playlist.
@@ -1662,21 +1650,11 @@ def sync_playlist_to_navidrome(  # noqa: PLR0914
         return None
 
     incoming = len(songs)
-    songs = _songs_for_playlist_sync(
-        playlist_name,
-        songs,
-        delete_mismatches=delete_tag_mismatches,
-    )
+    songs = _songs_for_playlist_sync(playlist_name, songs)
     if len(songs) < incoming:
-        action = (
-            'deleted or excluded'
-            if delete_tag_mismatches is not None
-            else 'excluded'
-        )
         logger.info(
-            'navidrome: {} {} of {} track(s) from sync for playlist={!r} '
+            'navidrome: excluded {} of {} track(s) from sync for playlist={!r} '
             '(Spotify/file tag mismatch)',
-            action,
             incoming - len(songs),
             incoming,
             playlist_name,

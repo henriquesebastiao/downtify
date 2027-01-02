@@ -180,6 +180,15 @@ class AudioReplacementStore:
             ).fetchone()
         return str(row[0]) if row else None
 
+    def path_aliases(self) -> dict[str, str]:
+        """:meth:`path_alias` of every replaced file."""
+        with self.connect() as db:
+            rows = db.execute(
+                """SELECT old_file, new_file FROM library_audio_replacements
+                WHERE state IN ('linked','retained','removed','complete')"""
+            ).fetchall()
+        return {str(row[0]): str(row[1]) for row in rows}
+
     def summary(self, run_id: int) -> dict[str, int]:
         with self.connect() as db:
             rows = db.execute(

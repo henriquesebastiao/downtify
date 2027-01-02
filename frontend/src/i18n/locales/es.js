@@ -2246,7 +2246,7 @@ export default {
     failed: 'No ha funcionado. ¿Sigue accesible Downtify?',
     removedTitle: 'Canciones olvidadas porque falta su archivo ({count})',
     removedBody:
-      'Una vez por hora Downtify revisa las canciones que han descargado los seguimientos. Una canción cuyo archivo ya no está en ninguna carpeta de la biblioteca se olvida, y su seguimiento la vuelve a descargar en la próxima comprobación.',
+      'Una vez por hora Downtify revisa las canciones que han descargado los seguimientos. Una canción cuyo archivo ya no está en ninguna carpeta de la biblioteca se olvida, y su seguimiento la vuelve a descargar en la próxima comprobación. Las canciones que una tarea ha convertido, mejorado o sustituido no se han perdido y no aparecen aquí.',
     clear: 'Vaciar lista',
   },
   watchProgress: {

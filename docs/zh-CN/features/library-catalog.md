@@ -48,10 +48,6 @@ Downtify 会为 `/downloads` 中的文件维护一个小型**目录**（还包�
 
 如需播放 Downtify 未下载的收藏，请在 **Settings → Library** 添加文件夹并点击 **Sync folders**。文件仍保留在磁盘原位；Downtify 会读取标签并匹配艺人。详见[现有音乐文件夹](external-library.md)。
 
-::: warning
-重写播放列表时，如果媒体库文件的标签明显与其登记的 Spotify 曲目不符，该文件会被删除。详见 [slskd 与 Navidrome](slskd-navidrome.md#playlist-sync)。
-:::
-
 ::: info 删除与移动
 在 **Library** 页面删除曲目时，目录已经会清理相关记录，并在后台重写受影响的 M3U 文件和 Navidrome 播放列表，因此之后无需再修复。
 :::

@@ -48,10 +48,6 @@ Csak akkor fut, amikor megnyomod a gombot (vagy meghívod a `POST /api/library/r
 
 Egy olyan gyűjtemény lejátszásához, amelyet a Downtify nem töltött le, add hozzá a mappákat a **Beállítások → Könyvtár** alatt, és nyomd meg a **Mappák szinkronizálása** gombot. A fájlok a lemezen maradnak; a címkék beolvasódnak, az előadók pedig egyeztetődnek. Lásd: [Meglévő zenei mappák](external-library.md).
 
-::: warning
-Egy lejátszási lista újraírása törli azokat a könyvtárfájlokat, amelyek címkéi nyilvánvalóan nem egyeznek azzal a Spotify-számmal, amelyhez regisztrálva vannak — lásd: [slskd és Navidrome](slskd-navidrome.md#playlist-sync).
-:::
-
 ::: info Törlések és mozgatások
 A számok törlése a **Könyvtár** oldalról már megtisztítja a katalógust, és a háttérben újraírja az érintett M3U-fájlokat és Navidrome-listákat, így utána nincs mit javítani.
 :::
